@@ -1416,6 +1416,46 @@
     </div>
   </div>
 
+  <!-- Wave 30 Lord of Frost Boss Reward Modal Overlay -->
+  <div class="modal-overlay" id="frost-reward-modal">
+    <div class="modal-card shop-modal-card" style="max-width: 720px;">
+      <h1 class="game-title" style="background: linear-gradient(135deg, #00f0ff, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">❄️ LORD OF FROST SHATTERED! ❄️</h1>
+      <p class="subtitle">You conquered the Wave 30 Titan! Choose 1 GLACIAL ASCENDANT PERK:</p>
+
+      <div class="shop-grid" style="grid-template-columns: repeat(3, 1fr); gap: 16px;">
+        <!-- Card 1: Glacial Frost Blade -->
+        <div class="shop-item-card reward-card" id="reward-card-frost-blade" style="border-color: #00f0ff;">
+          <div style="text-align: center;">
+            <div class="shop-icon" style="font-size: 2.2rem;">🗡️❄️</div>
+            <div class="shop-title" style="margin-top: 8px; color: #00f0ff;">Glacial Blade</div>
+            <div class="shop-desc" style="margin-top: 6px;">All attacks shoot piercing frost waves that freeze struck enemies for 1s!</div>
+          </div>
+          <button class="btn-primary" id="select-frost-blade-btn" style="padding: 10px; font-size: 0.85rem; margin-top: 14px; background: linear-gradient(135deg, #00f0ff, #0088cc);">CHOOSE</button>
+        </div>
+
+        <!-- Card 2: Absolute Zero Aegis -->
+        <div class="shop-item-card reward-card" id="reward-card-zero-aegis" style="border-color: #bbf7ff;">
+          <div style="text-align: center;">
+            <div class="shop-icon" style="font-size: 2.2rem;">🛡️❄️</div>
+            <div class="shop-title" style="margin-top: 8px; color: #bbf7ff;">Zero Aegis</div>
+            <div class="shop-desc" style="margin-top: 6px;">Surrounds you with an absolute zero aura that shatters incoming bullets and awards +4 Soul Shields!</div>
+          </div>
+          <button class="btn-primary" id="select-zero-aegis-btn" style="padding: 10px; font-size: 0.85rem; margin-top: 14px; background: linear-gradient(135deg, #bbf7ff, #00f0ff); color: #040814; font-weight: 900;">CHOOSE</button>
+        </div>
+
+        <!-- Card 3: Blizzard Supernova -->
+        <div class="shop-item-card reward-card" id="reward-card-blizzard-nova" style="border-color: #ffffff;">
+          <div style="text-align: center;">
+            <div class="shop-icon" style="font-size: 2.2rem;">❄️💥</div>
+            <div class="shop-title" style="margin-top: 8px; color: #ffffff;">Blizzard Supernova</div>
+            <div class="shop-desc" style="margin-top: 6px;">Deflecting bullets triggers radial blizzard shard storms freezing the entire arena!</div>
+          </div>
+          <button class="btn-primary" id="select-blizzard-nova-btn" style="padding: 10px; font-size: 0.85rem; margin-top: 14px; background: linear-gradient(135deg, #ffffff, #00f0ff); color: #040814; font-weight: 900;">CHOOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Pause Modal (Compact Ergonomic Design) -->
   <div class="modal-overlay" id="pause-modal">
     <div class="modal-card" style="max-width: 780px; width: 92%; max-height: 92vh; overflow-y: auto; padding: 18px 22px;">
@@ -1731,6 +1771,7 @@
     let upgDrops = [];
     let soulNovas = [];
     let lavaEruptions = [];
+    let iceObstacles = [];
     let chronoTimeWarpTimer = 0;
     let blackHoles = [];
     let teslaBolts = [];
@@ -1740,29 +1781,38 @@
 
     function checkAegisWard() {
       if (typeof player !== 'undefined') {
-        // 1. Check Soul Barrier charges first
+        // 1. Check Soul Barrier charges first (50% chance to block)
         if (player.soulBarriers && player.soulBarriers > 0) {
-          player.soulBarriers--;
-          const willLvl = getUpgradeLevel('ironWill');
-          player.invulnerableTimer = Math.round(45 * (1.0 + [0, 0.20, 0.40, 0.65, 0.90, 1.30][willLvl]));
-          createSparks(player.x, player.y, 25, '#ff0077', 9);
-          try { audio.playDeflect(); } catch(e) {}
-          triggerDeflectFlash();
-          addFloatingText(`🩸 SOUL BARRIER BLOCKED! (${player.soulBarriers} LEFT)`, player.x, player.y - 35, '#ff0077');
-          updateHeartsUI();
-          return true;
+          if (Math.random() < 0.5) {
+            player.soulBarriers--;
+            const willLvl = getUpgradeLevel('ironWill');
+            player.invulnerableTimer = Math.round(45 * (1.0 + [0, 0.20, 0.40, 0.65, 0.90, 1.30][willLvl]));
+            createSparks(player.x, player.y, 25, '#ff0077', 9);
+            try { audio.playDeflect(); } catch(e) {}
+            triggerDeflectFlash();
+            addFloatingText(`🛡️ SOUL BARRIER BLOCKED! (${player.soulBarriers} LEFT)`, player.x, player.y - 35, '#ff0077');
+            updateHeartsUI();
+            return true;
+          } else {
+            addFloatingText('💔 SOUL BARRIER FAILED (50%)!', player.x, player.y - 50, '#ff6699');
+            return false;
+          }
         }
-        // 2. Check Aegis Ward charges
+        // 2. Check Aegis Ward charges (50% chance to block)
         if (player.aegisHits && player.aegisHits > 0) {
-          player.aegisHits--;
-          const willLvl = getUpgradeLevel('ironWill');
-          player.invulnerableTimer = Math.round(45 * (1.0 + [0, 0.20, 0.40, 0.65, 0.90, 1.30][willLvl]));
-          createSparks(player.x, player.y, 22, '#00f0ff', 8);
-          try { audio.playDeflect(); } catch(e) {}
-          triggerDeflectFlash();
-          addFloatingText(`🔰 AEGIS BLOCKED! (${player.aegisHits} LEFT)`, player.x, player.y - 35, '#00f0ff');
-          updateHeartsUI();
-          return true;
+          if (Math.random() < 0.5) {
+            player.aegisHits--;
+            const willLvl = getUpgradeLevel('ironWill');
+            player.invulnerableTimer = Math.round(45 * (1.0 + [0, 0.20, 0.40, 0.65, 0.90, 1.30][willLvl]));
+            createSparks(player.x, player.y, 22, '#00f0ff', 8);
+            try { audio.playDeflect(); } catch(e) {}
+            triggerDeflectFlash();
+            addFloatingText(`🛡️ AEGIS BLOCKED! (${player.aegisHits} LEFT)`, player.x, player.y - 35, '#00f0ff');
+            updateHeartsUI();
+            return true;
+          } else {
+            addFloatingText('💔 AEGIS SHIELD FAILED (50%)!', player.x, player.y - 50, '#88ccff');
+          }
         }
       }
       return false;
@@ -2113,11 +2163,11 @@
         icon: '🩸',
         costs: [18, 32, 52, 76, 105],
         descriptions: [
-          'Restores 1 Heart every 15 kills (or grants +1 Soul Barrier if full health)',
-          'Restores 1 Heart every 10 kills (or grants +1 Soul Barrier if full health)',
-          'Restores 1 Heart every 7 kills (or grants +1 Soul Barrier if full health)',
-          'Restores 1 Heart every 5 kills (or grants +1 Soul Barrier if full health)',
-          'Restores 1 Heart every 3 kills! Grants Soul Barrier & Overload Nova!'
+          'Grants +1 Soul Barrier every 15 kills (or Overload Nova at max barriers)',
+          'Grants +1 Soul Barrier every 10 kills (or Overload Nova at max barriers)',
+          'Grants +1 Soul Barrier every 7 kills (or Overload Nova at max barriers)',
+          'Grants +1 Soul Barrier every 5 kills (or Overload Nova at max barriers)',
+          'Grants +1 Soul Barrier every 3 kills! Triggers Overload Nova at max barriers!'
         ]
       },
       {
@@ -3306,7 +3356,15 @@
         volcanicBlade: false,
         magmaAegis: false,
         infernoOverload: false
-      }
+      },
+      frostBuffs: {
+        frostBlade: false,
+        zeroAegis: false,
+        blizzardNova: false
+      },
+      frozenTimer: 0,
+      slipVx: 0,
+      slipVy: 0
     };
 
     // Attack range radius from player center matches the exact reach of the sword!
@@ -3426,7 +3484,7 @@
         }
       }
 
-      // Soul Siphon (Restores 1 Heart every X kills; grants Soul Barrier / Overload Nova if full health)
+      // Soul Siphon (Grants Soul Barrier every X kills, or Soul Overload Nova at max barriers; no heart healing)
       const siphonLvl = getUpgradeLevel('soulSiphon');
       if (siphonLvl > 0 && typeof player !== 'undefined') {
         createSparks(ex, ey, 5, '#ff0055', 4);
@@ -3435,23 +3493,15 @@
         updateHeartsUI();
         if (player.soulKills >= killThreshold) {
           player.soulKills = 0;
-          if (player.hearts < player.maxHearts) {
-            player.hearts = Math.min(player.maxHearts, player.hearts + 1);
-            updateHeartsUI();
-            createSparks(player.x, player.y, 25, '#ff0055', 8);
+          const maxSoulBarriers = Math.min(5, siphonLvl + 1);
+          if ((player.soulBarriers || 0) < maxSoulBarriers) {
+            player.soulBarriers = (player.soulBarriers || 0) + 1;
+            createSparks(player.x, player.y, 25, '#ff0077', 8);
             try { audio.playDeflect(); } catch(e) {}
-            addFloatingText('💖 SOUL SIPHON: +1 HEART!', player.x, player.y - 40, '#ff0055');
+            addFloatingText('🩸 SOUL BARRIER +1 (' + player.soulBarriers + ')!', player.x, player.y - 40, '#ff0077');
+            updateHeartsUI();
           } else {
-            // Full health bonus: grants Soul Barrier shield or Overload Nova!
-            const maxSoulBarriers = Math.min(5, siphonLvl + 1);
-            if ((player.soulBarriers || 0) < maxSoulBarriers) {
-              player.soulBarriers = (player.soulBarriers || 0) + 1;
-              createSparks(player.x, player.y, 25, '#ff0077', 8);
-              try { audio.playDeflect(); } catch(e) {}
-              addFloatingText('🩸 SOUL BARRIER +1 (' + player.soulBarriers + ')!', player.x, player.y - 40, '#ff0077');
-              updateHeartsUI();
-            } else {
-              // Full health & max barriers: unleash Soul Overload Nova!
+            // Max barriers reached: unleash Soul Overload Nova!
               soulNovas.push({
                 x: player.x,
                 y: player.y,
@@ -3485,7 +3535,6 @@
                   }
                 }
               }
-            }
           }
         }
       }
@@ -3771,7 +3820,7 @@
 
       // Display Soul Overload Nova Badge in HUD when charging or primed!
       const siphonLvl = getUpgradeLevel('soulSiphon');
-      if (siphonLvl > 0 && typeof player !== 'undefined' && player.hearts >= player.maxHearts) {
+      if (siphonLvl > 0 && typeof player !== 'undefined') {
         const maxBarriers = Math.min(5, siphonLvl + 1);
         if ((player.soulBarriers || 0) >= maxBarriers) {
           const killThreshold = [9999, 15, 10, 7, 5, 3][siphonLvl];
@@ -3879,8 +3928,13 @@
     }
 
     function isBossOrMini(e) {
-      return e && (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' ||
-                  e.type === 'MINI_HEXAGON' || e.type === 'MINI_CRESCENT' || e.type === 'MINI_TRIANGLE' || e.type === 'MINI_MAGMA');
+      return e && (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'LORD_OF_FROST' ||
+                  e.type === 'MINI_HEXAGON' || e.type === 'MINI_CRESCENT' || e.type === 'MINI_TRIANGLE' || e.type === 'MINI_MAGMA' || e.type === 'FROST_MINION');
+    }
+
+    function isMajorBoss(e) {
+      const t = typeof e === 'string' ? e : (e ? e.type : '');
+      return t === 'PURPLE_BOSS' || t === 'CRESCENT_BOSS' || t === 'TRIANGLE_BOSS' || t === 'MAGMA_BOSS' || t === 'LORD_OF_FROST';
     }
 
     function isMiniBoss(e) {
@@ -3910,7 +3964,7 @@
       if (e.hp <= 0) {
         createSparks(e.x, e.y, 65, e.color || '#ff3300', 15);
         audio.playDeflect();
-        let bossScore = e.type === 'MAGMA_BOSS' ? 10000 : (e.type === 'TRIANGLE_BOSS' ? 5000 : (e.type === 'CRESCENT_BOSS' ? 3000 : (e.type === 'MINI_MAGMA' ? 900 : (e.type === 'MINI_TRIANGLE' ? 850 : (e.type === 'MINI_CRESCENT' ? 750 : (e.type === 'MINI_HEXAGON' ? 600 : 2000))))));
+        let bossScore = e.type === 'LORD_OF_FROST' ? 20000 : (e.type === 'MAGMA_BOSS' ? 10000 : (e.type === 'TRIANGLE_BOSS' ? 5000 : (e.type === 'CRESCENT_BOSS' ? 3000 : (e.type === 'MINI_MAGMA' ? 900 : (e.type === 'MINI_TRIANGLE' ? 850 : (e.type === 'MINI_CRESCENT' ? 750 : (e.type === 'MINI_HEXAGON' ? 600 : 2000)))))));
         score += Math.round(bossScore * getScoreMult());
         const ex = e.x, ey = e.y;
         const idx = enemies.indexOf(e);
@@ -3918,7 +3972,7 @@
         handleEnemyKillEffects(ex, ey);
         // Ultra Perk Mid-Run Relic Drop on Boss / Mini-Boss Kill (Disabled in TEST mode)
         if (typeof gameDifficulty === 'undefined' || gameDifficulty !== 'TEST') {
-          const isMajorBoss = (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS');
+          const isMajorBoss = (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'LORD_OF_FROST');
           const isMiniBoss = (e.type === 'MINI_MAGMA' || e.type === 'MINI_TRIANGLE' || e.type === 'MINI_CRESCENT' || e.type === 'MINI_HEXAGON');
           if (isMajorBoss) {
             spawnUltraPerkDrop(ex, ey);
@@ -3930,7 +3984,7 @@
         }
 
         // Only major wave bosses trigger boss defeat / core drops (mini-bosses do not count)
-        if (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS') {
+        if (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'LORD_OF_FROST') {
           handleBossDefeated(e);
         }
         return true;
@@ -4054,6 +4108,89 @@
         eruptionTimer: 140,
         summonTimer: 300 // exactly every 5 seconds (300 frames)
       });
+    }
+
+    function spawnLordOfFrost() {
+      waveEnemiesSpawned++;
+      let bossHp = 180;
+      if (gameDifficulty === 'IMPOSSIBLE') bossHp = 400;
+      else if (gameDifficulty === 'HARD') bossHp = 270;
+      else if (gameDifficulty === 'EASY') bossHp = 100;
+
+      enemies.push({
+        type: 'LORD_OF_FROST',
+        x: width / 2,
+        y: height * 0.22,
+        size: 110,
+        speed: 1.05 * getSpeedMult(),
+        hp: bossHp,
+        maxHp: bossHp,
+        color: '#00f0ff',
+        angle: 0,
+        iceBlastTimer: 90,
+        summonMinionTimer: 320,
+        blizzardTimer: 240,
+        floatOffset: 0
+      });
+      // Makes all lava disappear instantly!
+      lavaEruptions = [];
+      addFloatingText('❄️ PERMAFROST OVERRUNS THE ARENA! ❄️', width / 2, height / 2 - 40, '#00f0ff');
+    }
+
+    function spawnFrostMinion(spawnX, spawnY) {
+      waveEnemiesSpawned++;
+      let mHp = 6;
+      if (gameDifficulty === 'IMPOSSIBLE') mHp = 12;
+      else if (gameDifficulty === 'HARD') mHp = 9;
+      else if (gameDifficulty === 'EASY') mHp = 4;
+
+      let x = spawnX, y = spawnY;
+      if (x === undefined || y === undefined) {
+        if (Math.random() < 0.5) {
+          x = Math.random() < 0.5 ? -35 : width + 35;
+          y = Math.random() * height;
+        } else {
+          x = Math.random() * width;
+          y = Math.random() < 0.5 ? -35 : height + 35;
+        }
+      }
+
+      enemies.push({
+        type: 'FROST_MINION',
+        x, y,
+        size: 38,
+        speed: 1.85 * getSpeedMult(),
+        hp: mHp,
+        maxHp: mHp,
+        color: '#00f0ff',
+        angle: 0,
+        shootTimer: 110 + Math.floor(Math.random() * 40)
+      });
+    }
+
+    function spawnIceObstacles() {
+      iceObstacles = [];
+      if (typeof wave === 'undefined' || wave < 21 || wave > 31) return;
+      const positions = [
+        { x: width * 0.22, y: height * 0.30 },
+        { x: width * 0.78, y: height * 0.30 },
+        { x: width * 0.22, y: height * 0.70 },
+        { x: width * 0.78, y: height * 0.70 },
+        { x: width * 0.50, y: height * 0.50 },
+        { x: width * 0.50, y: height * 0.22 }
+      ];
+      for (const pos of positions) {
+        if (typeof player !== 'undefined' && Math.hypot(player.x - pos.x, player.y - pos.y) > 120) {
+          iceObstacles.push({
+            x: pos.x,
+            y: pos.y,
+            radius: 34,
+            hp: 6,
+            maxHp: 6,
+            angle: Math.random() * Math.PI * 2
+          });
+        }
+      }
     }
 
     function spawnTriangleBoss() {
@@ -5255,6 +5392,12 @@
       player.soulKills = 0;
       soulNovas = [];
       lavaEruptions = [];
+      iceObstacles = [];
+      player.frostBuffs = { frostBlade: false, zeroAegis: false, blizzardNova: false };
+      player.frozenTimer = 0;
+      player.slipVx = 0;
+      player.slipVy = 0;
+      spawnIceObstacles();
       refreshAegisWardForNewWave();
 
       enemies = [];
@@ -6424,8 +6567,55 @@
         checkWindArcherMovement(moveSpeedCalculated);
       }
 
-      player.x += dx * moveSpeed;
-      player.y += dy * moveSpeed;
+      // Decrement Freeze Timer & Cancel Movement if Frozen
+      if (player.frozenTimer > 0) {
+        player.frozenTimer--;
+        dx = 0;
+        dy = 0;
+        player.slashActive = false;
+        if (Math.random() < 0.25) createSparks(player.x, player.y, 1, '#00f0ff', 2);
+      }
+
+      // Slippery Floor Physics when fighting Lord of Frost
+      const isSlippery = (typeof enemies !== 'undefined' && enemies.some(e => e.type === 'LORD_OF_FROST')) || (typeof wave !== 'undefined' && wave === 30);
+      if (isSlippery) {
+        player.slipVx = (player.slipVx || 0);
+        player.slipVy = (player.slipVy || 0);
+        if (dx !== 0 || dy !== 0) {
+          player.slipVx = player.slipVx * 0.90 + (dx * moveSpeed) * 0.10;
+          player.slipVy = player.slipVy * 0.90 + (dy * moveSpeed) * 0.10;
+        } else {
+          player.slipVx *= 0.965; // Low friction momentum drift! Cannot stop easily!
+          player.slipVy *= 0.965;
+        }
+        player.x += player.slipVx;
+        player.y += player.slipVy;
+      } else {
+        player.slipVx = dx * moveSpeed;
+        player.slipVy = dy * moveSpeed;
+        player.x += dx * moveSpeed;
+        player.y += dy * moveSpeed;
+      }
+
+      // Ice Obstacles Collision Resolution with Player
+      if (typeof iceObstacles !== 'undefined' && iceObstacles.length > 0) {
+        for (const obs of iceObstacles) {
+          if (obs.hp <= 0) continue;
+          const odx = player.x - obs.x;
+          const ody = player.y - obs.y;
+          const odist = Math.hypot(odx, ody);
+          const minDist = player.size / 2 + obs.radius;
+          if (odist < minDist && odist > 0.001) {
+            const push = minDist - odist;
+            player.x += (odx / odist) * push;
+            player.y += (ody / odist) * push;
+            if (isSlippery) {
+              player.slipVx *= 0.7;
+              player.slipVy *= 0.7;
+            }
+          }
+        }
+      }
 
       // Clamp Player to Canvas Bounds
       player.x = Math.max(player.size / 2, Math.min(width - player.size / 2, player.x));
@@ -6563,21 +6753,33 @@
           document.getElementById('wave-display').textContent = 'WAVE 20 (MAGMA TITAN!)';
           addFloatingText('🔥🌋 MAGMA PENTAGON TITAN BOSS! 🌋🔥', width / 2, height / 2 - 60, '#ff3300');
         }
+      } else if (wave === 30) {
+        // WAVE 30 LORD OF FROST (ICE HEXAGON TITAN BOSS)
+        waveTargetCount = 1;
+        if (waveEnemiesSpawned === 0) {
+          spawnLordOfFrost();
+          document.getElementById('wave-display').textContent = 'WAVE 30 (LORD OF FROST!)';
+          addFloatingText('❄️👑 LORD OF FROST! (TITAN BOSS) 👑❄️', width / 2, height / 2 - 60, '#00f0ff');
+        }
       } else {
-        // Normal & Advanced Wave Spawning (Waves 1-4, 6-9, 11+)
+        // Normal & Advanced Wave Spawning (Waves 1-4, 6-9, 11-19, 21-29, 31+)
         if (waveEnemiesSpawned < waveTargetCount && waveTimer % Math.max(70, 160 - wave * 10) === 0) {
+          // Wave 22+: Add Extremely Powerful Frost Minions!
+          if (wave >= 22 && Math.random() < 0.28) {
+            spawnFrostMinion();
+          }
           // Wave 4+: Add Gluttonous Blob Enemies!
-          if (wave >= 4 && Math.random() < (wave === 4 ? 0.35 : 0.22)) {
+          else if (wave >= 4 && Math.random() < (wave === 4 ? 0.35 : 0.22)) {
             spawnBlobEnemy();
           }
 
           // Wave 6+: Add Deflector Knights
-          if (wave >= 6 && Math.random() < 0.35) {
+          else if (wave >= 6 && Math.random() < 0.35) {
             spawnDeflectorKnight();
           }
 
           // Wave 7+: Add Shield Bashers
-          if (wave >= 7 && Math.random() < 0.4) {
+          else if (wave >= 7 && Math.random() < 0.4) {
             spawnShieldBasher();
           }
 
@@ -6600,16 +6802,17 @@
         }
       }
 
-      // Safeguard for Boss Waves (5, 10, 15, 20): If boss was destroyed by any effect (lava, barrels, DoT, allies) and arena is clear, trigger reward modal
-      if ((wave === 5 || wave === 10 || wave === 15 || wave === 20) && waveEnemiesSpawned >= 1 && enemies.length === 0 && gameState === 'PLAYING') {
+      // Safeguard for Boss Waves (5, 10, 15, 20, 30): If boss was destroyed by any effect (lava, barrels, DoT, allies) and arena is clear, trigger reward modal
+      if ((wave === 5 || wave === 10 || wave === 15 || wave === 20 || wave === 30) && waveEnemiesSpawned >= 1 && enemies.length === 0 && gameState === 'PLAYING') {
         if (wave === 5) openRewardModal();
         else if (wave === 10) openCrescentRewardModal();
         else if (wave === 15) openTriangleRewardModal();
         else if (wave === 20) openMagmaRewardModal();
+        else if (wave === 30) openFrostRewardModal();
       }
 
-      // Check Wave Completion for Normal Waves (Waves 5, 10, 15 transition after Boss Reward choice)
-      if (wave !== 5 && wave !== 10 && wave !== 15 && wave !== 20 && waveEnemiesSpawned >= waveTargetCount && enemies.length === 0 && gameState === 'PLAYING') {
+      // Check Wave Completion for Normal Waves (Waves 5, 10, 15, 20, 30 transition after Boss Reward choice)
+      if (wave !== 5 && wave !== 10 && wave !== 15 && wave !== 20 && wave !== 30 && waveEnemiesSpawned >= waveTargetCount && enemies.length === 0 && gameState === 'PLAYING') {
         // Wave Cleared!
         wave++;
         checkDailyChallengeGoal();
@@ -6618,6 +6821,7 @@
           waveTargetCount = Math.round(waveTargetCount * 1.75);
         }
         waveEnemiesSpawned = 0;
+        spawnIceObstacles();
 
         // BOSS_RUSH: Spawn an elite mini-boss commander on every wave
         if (activeDailyChallenge && activeDailyChallenge.modifier === 'BOSS_RUSH' && gameState === 'PLAYING') {
@@ -6691,6 +6895,22 @@
                 handleBossDefeated(e);
               }
               continue;
+            }
+          }
+        }
+
+        // Collision with Ice Obstacles
+        if (typeof iceObstacles !== 'undefined' && iceObstacles.length > 0) {
+          for (const obs of iceObstacles) {
+            if (obs.hp <= 0) continue;
+            const odx = e.x - obs.x;
+            const ody = e.y - obs.y;
+            const odist = Math.hypot(odx, ody);
+            const minDist = (e.size / 2) + obs.radius;
+            if (odist < minDist && odist > 0.001) {
+              const push = minDist - odist;
+              e.x += (odx / odist) * push;
+              e.y += (ody / odist) * push;
             }
           }
         }
@@ -7069,6 +7289,129 @@
           if (e.shootTimer <= 0) {
             e.shootTimer = (activeDailyChallenge && activeDailyChallenge.modifier === 'BULLET_HELL') ? 65 : 140;
             fireProjectile(e.x, e.y, player.x, player.y);
+          }
+        }
+
+        // LORD OF FROST (WAVE 30 ICE HEXAGON TITAN BOSS) AI
+        if (e.type === 'LORD_OF_FROST') {
+          e.angle += 0.02; // Glacial hexagon rotation
+          e.floatOffset = (e.floatOffset || 0) + 0.035;
+
+          // Extinguish ANY lava instantly!
+          if (lavaEruptions && lavaEruptions.length > 0) {
+            lavaEruptions.forEach(le => {
+              createSparks(le.x, le.y, 8, '#00f0ff', 5);
+            });
+            lavaEruptions = [];
+            addFloatingText('❄️ LAVA FROZEN INSTANTLY!', player.x, player.y - 40, '#00f0ff');
+          }
+
+          // Smooth floating hover towards player
+          const bAngle = Math.atan2(player.y - e.y, player.x - e.x);
+          const bossEffectiveSpeed = e.speed * (e.slowAuraFactor || 1.0);
+          e.x += Math.cos(bAngle) * bossEffectiveSpeed + Math.sin(e.floatOffset) * 0.6;
+          e.y += Math.sin(bAngle) * bossEffectiveSpeed * 0.7 + Math.cos(e.floatOffset) * 0.5;
+
+          // Attack 1: Ice Blasts (Freeze player for 0.5s!)
+          e.iceBlastTimer = (e.iceBlastTimer || 90) - 1;
+          if (e.iceBlastTimer <= 0) {
+            e.iceBlastTimer = (e.hp < e.maxHp * 0.5) ? 70 : 95;
+            const aimAngle = Math.atan2(player.y - e.y, player.x - e.x);
+            const blastCount = (e.hp < e.maxHp * 0.5) ? 5 : 3;
+            const spread = 0.35;
+            for (let b = 0; b < blastCount; b++) {
+              const bAngleOffset = (b - (blastCount - 1) / 2) * spread;
+              const aAng = aimAngle + bAngleOffset;
+              projectiles.push({
+                x: e.x + Math.cos(aAng) * 48,
+                y: e.y + Math.sin(aAng) * 48,
+                vx: Math.cos(aAng) * 6.5,
+                vy: Math.sin(aAng) * 6.5,
+                radius: 13,
+                color: '#00f0ff',
+                deflected: false,
+                isIceBlast: true
+              });
+            }
+            createSparks(e.x, e.y, 25, '#00f0ff', 7);
+            try { audio.playSlash(); } catch(err) {}
+            addFloatingText('❄️ ICE BLAST VOLLEY!', e.x, e.y - 45, '#00f0ff');
+          }
+
+          // Attack 2: Summons Extremely Powerful Frost Minions!
+          e.summonMinionTimer = (e.summonMinionTimer || 320) - 1;
+          if (e.summonMinionTimer <= 0) {
+            e.summonMinionTimer = 340;
+            spawnFrostMinion(e.x - 70, e.y + 40);
+            spawnFrostMinion(e.x + 70, e.y + 40);
+            screenShake = 14;
+            createSparks(e.x, e.y, 40, '#00f0ff', 10);
+            createSparks(e.x, e.y, 25, '#ffffff', 8);
+            try { audio.playDeflect(); } catch(err) {}
+            addFloatingText('❄️ FROST MINIONS AWAKEN! ❄️', e.x, e.y - 65, '#00f0ff');
+          }
+
+          // Attack 3: Blizzard Shard Ring (Full 360 frost star)
+          e.blizzardTimer = (e.blizzardTimer || 240) - 1;
+          if (e.blizzardTimer <= 0) {
+            e.blizzardTimer = 260;
+            const ringCount = 12;
+            for (let r = 0; r < ringCount; r++) {
+              const rAng = (r * 2 * Math.PI / ringCount) + e.angle;
+              projectiles.push({
+                x: e.x + Math.cos(rAng) * 40,
+                y: e.y + Math.sin(rAng) * 40,
+                vx: Math.cos(rAng) * 5.0,
+                vy: Math.sin(rAng) * 5.0,
+                radius: 9,
+                color: '#bbf7ff',
+                deflected: false,
+                isIceBlast: true
+              });
+            }
+            createSparks(e.x, e.y, 35, '#bbf7ff', 9);
+            addFloatingText('❄️ BLIZZARD NOVA! ❄️', e.x, e.y - 50, '#bbf7ff');
+          }
+        }
+
+        // FROST MINION AI (Wave 22+)
+        if (e.type === 'FROST_MINION') {
+          e.angle = (e.angle || 0) + 0.04;
+          const distToPlayer = Math.hypot(player.x - e.x, player.y - e.y);
+          const mAng = Math.atan2(player.y - e.y, player.x - e.x);
+          const effectiveSpeed = e.speed * (e.slowAuraFactor || 1.0);
+
+          // Advance towards player but maintain ~220px standoff range for ice bombardment
+          if (distToPlayer > 220) {
+            e.x += Math.cos(mAng) * effectiveSpeed;
+            e.y += Math.sin(mAng) * effectiveSpeed;
+          } else if (distToPlayer < 160) {
+            e.x -= Math.cos(mAng) * effectiveSpeed * 0.7;
+            e.y -= Math.sin(mAng) * effectiveSpeed * 0.7;
+          } else {
+            // Strafe laterally
+            e.x += Math.cos(mAng + Math.PI / 2) * effectiveSpeed * 0.8;
+            e.y += Math.sin(mAng + Math.PI / 2) * effectiveSpeed * 0.8;
+          }
+
+          // Shoot dual frost shards
+          e.shootTimer = (e.shootTimer || 120) - 1;
+          if (e.shootTimer <= 0) {
+            e.shootTimer = 110 + Math.floor(Math.random() * 30);
+            for (let s = -1; s <= 1; s += 2) {
+              const sAng = mAng + s * 0.16;
+              projectiles.push({
+                x: e.x + Math.cos(sAng) * 22,
+                y: e.y + Math.sin(sAng) * 22,
+                vx: Math.cos(sAng) * 6.0,
+                vy: Math.sin(sAng) * 6.0,
+                radius: 8,
+                color: '#00f0ff',
+                deflected: false,
+                isIceBlast: true
+              });
+            }
+            createSparks(e.x, e.y, 8, '#00f0ff', 4);
           }
         }
 
@@ -7591,6 +7934,30 @@
           }
         }
 
+        // Check Hit by Player Sword Slash on Ice Obstacles
+        if (player.slashActive && typeof iceObstacles !== 'undefined' && iceObstacles.length > 0) {
+          for (let oIdx = iceObstacles.length - 1; oIdx >= 0; oIdx--) {
+            const obs = iceObstacles[oIdx];
+            if (obs.hp <= 0) continue;
+            const odist = Math.hypot(obs.x - player.x, obs.y - player.y);
+            if (odist <= player.slashRadius + obs.radius) {
+              const angleToObs = Math.atan2(obs.y - player.y, obs.x - player.x);
+              let diffAngle = Math.abs(angleToObs - player.slashAngle);
+              while (diffAngle > Math.PI) diffAngle -= Math.PI * 2;
+              if (Math.abs(diffAngle) <= player.slashArc / 2) {
+                obs.hp -= 2;
+                createSparks(obs.x, obs.y, 12, '#00f0ff', 5);
+                if (obs.hp <= 0) {
+                  createSparks(obs.x, obs.y, 28, '#ffffff', 8);
+                  createSparks(obs.x, obs.y, 20, '#00f0ff', 7);
+                  try { audio.playDeflect(); } catch(e) {}
+                  addFloatingText('❄️ ICE SHATTERED!', obs.x, obs.y - 20, '#00f0ff');
+                }
+              }
+            }
+          }
+        }
+
         // Check Hit by Player Sword Slash
         if (player.slashActive && pdist <= player.slashRadius + e.size / 2) {
           // Verify inside slash arc angle
@@ -7634,7 +8001,185 @@
                 handleBossDefeated(e);
                 continue;
               }
-            } else if (e.type === 'MAGMA_BOSS') {
+            } else if (e.type === 'LORD_OF_FROST') {
+              if (checkEnemyIFrames(e)) continue;
+              let bonusDmg = 1;
+              if (activeDailyChallenge && activeDailyChallenge.modifier === 'GLASS_CANNON') bonusDmg *= 3;
+              if (player.magmaBuffs && player.magmaBuffs.volcanicBlade) bonusDmg += 2;
+              if (player.frostBuffs && player.frostBuffs.frostBlade) bonusDmg += 2;
+              e.hp -= bonusDmg;
+              setEnemyIFrames(e);
+              createSparks(e.x, e.y, 22, '#00f0ff', 8);
+              audio.playEnemyKill();
+              screenShake = 14;
+              addFloatingText(`LORD OF FROST HIT! ${e.hp} HP`, e.x, e.y - 45, '#00f0ff');
+
+              if (e.hp <= 0) {
+                createSparks(e.x, e.y, 90, '#00f0ff', 18);
+                createSparks(e.x, e.y, 60, '#ffffff', 14);
+                audio.playDeflect();
+                score += Math.round(20000 * getScoreMult());
+                enemies.splice(i, 1);
+                handleBossDefeated(e);
+                continue;
+              }
+            } else if (e.type === 'FROST_MINION') {
+              if (checkEnemyIFrames(e)) continue;
+              let bonusDmg = 1;
+              if (activeDailyChallenge && activeDailyChallenge.modifier === 'GLASS_CANNON') bonusDmg *= 3;
+              if (player.magmaBuffs && player.magmaBuffs.volcanicBlade) bonusDmg += 2;
+              if (player.frostBuffs && player.frostBuffs.frostBlade) bonusDmg += 2;
+              e.hp -= bonusDmg;
+              setEnemyIFrames(e);
+              createSparks(e.x, e.y, 14, '#00f0ff', 6);
+              audio.playEnemyKill();
+              addFloatingText(`MINION HIT! ${e.hp} HP`, e.x, e.y - 30, '#00f0ff');
+
+              if (e.hp <= 0) {
+                createSparks(e.x, e.y, 35, '#00f0ff', 10);
+                createSparks(e.x, e.y, 20, '#ffffff', 6);
+                audio.playDeflect();
+                score += Math.round(500 * getScoreMult());
+                const ex = e.x, ey = e.y, etype = e.type;
+                enemies.splice(i, 1);
+                handleEnemyKillEffects(ex, ey, etype);
+                continue;
+              }
+            } else if (e.type === 'LORD_OF_FROST') {
+          // Wave 30 Lord of Frost Boss (Glacial Hexagon Titan)
+          ctx.save();
+          ctx.rotate(e.angle || 0);
+
+          // 1. Outer Glacial Hexagonal Frame
+          const hexRadius = e.size * 0.72;
+          ctx.fillStyle = 'rgba(10, 30, 55, 0.92)';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 32;
+          ctx.lineWidth = 5;
+
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3) - Math.PI / 2;
+            const hx = Math.cos(hAng) * hexRadius;
+            const hy = Math.sin(hAng) * hexRadius;
+            if (k === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 2. Vertex Crystalline Icicle Spikes
+          ctx.fillStyle = '#bbf7ff';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3) - Math.PI / 2;
+            const base1 = hAng - 0.22;
+            const base2 = hAng + 0.22;
+            const tipDist = hexRadius * 1.35;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(base1) * (hexRadius * 0.95), Math.sin(base1) * (hexRadius * 0.95));
+            ctx.lineTo(Math.cos(hAng) * tipDist, Math.sin(hAng) * tipDist);
+            ctx.lineTo(Math.cos(base2) * (hexRadius * 0.95), Math.sin(base2) * (hexRadius * 0.95));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // 3. Counter-Rotating Inner Snowflake Star
+          ctx.save();
+          ctx.rotate(-e.angle * 2.5);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 15;
+          ctx.lineWidth = 2.5;
+          for (let k = 0; k < 6; k++) {
+            const sAng = (k * Math.PI / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(sAng) * (hexRadius * 0.65), Math.sin(sAng) * (hexRadius * 0.65));
+            // Cross bars
+            const barDist = hexRadius * 0.42;
+            const bx = Math.cos(sAng) * barDist;
+            const by = Math.sin(sAng) * barDist;
+            ctx.moveTo(bx + Math.cos(sAng + 0.8) * 10, by + Math.sin(sAng + 0.8) * 10);
+            ctx.lineTo(bx - Math.cos(sAng + 0.8) * 10, by - Math.sin(sAng + 0.8) * 10);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 4. Radiant Diamond Frost Core
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.arc(0, 0, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 5. Floating Boss Health Bar & Title
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+          ctx.fillRect(-65, -e.size / 2 - 32, 130, 16);
+
+          const hpPct = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 12;
+          ctx.fillRect(-63, -e.size / 2 - 30, 126 * hpPct, 12);
+
+          ctx.font = '900 12px Outfit, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#000000';
+          ctx.shadowBlur = 4;
+          ctx.textAlign = 'center';
+          ctx.fillText(`❄️ LORD OF FROST ${e.hp}/${e.maxHp} ❄️`, 0, -e.size / 2 - 38);
+          ctx.restore();
+        } else if (e.type === 'FROST_MINION') {
+          // Frost Minion (Wave 22+ Powerful Ice Guardian)
+          ctx.save();
+          ctx.rotate(e.angle || 0);
+
+          const mRad = e.size * 0.65;
+          ctx.fillStyle = 'rgba(12, 35, 65, 0.88)';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 3;
+
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3);
+            const hx = Math.cos(hAng) * mRad;
+            const hy = Math.sin(hAng) * mRad;
+            if (k === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner Crystal Glow
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+
+          // Health bar
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.fillRect(-22, -e.size / 2 - 14, 44, 6);
+          const hpPct = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = '#00f0ff';
+          ctx.fillRect(-21, -e.size / 2 - 13, 42 * hpPct, 4);
+          ctx.restore();
+        } else if (e.type === 'MAGMA_BOSS') {
               if (checkEnemyIFrames(e)) continue;
               let bonusDmg = player.triangleBuffs.fireAttacks ? 2 : 1;
                 if (activeDailyChallenge && activeDailyChallenge.modifier === 'GLASS_CANNON') bonusDmg *= 3;
@@ -8080,6 +8625,29 @@
           continue;
         }
 
+        // Projectile Collision with Ice Obstacles
+        if (typeof iceObstacles !== 'undefined' && iceObstacles.length > 0) {
+          let hitObs = false;
+          for (let oIdx = iceObstacles.length - 1; oIdx >= 0; oIdx--) {
+            const obs = iceObstacles[oIdx];
+            if (obs.hp <= 0) continue;
+            if (Math.hypot(p.x - obs.x, p.y - obs.y) <= p.radius + obs.radius) {
+              obs.hp -= (p.deflected ? 2 : 1);
+              createSparks(p.x, p.y, 10, '#00f0ff', 4);
+              if (obs.hp <= 0) {
+                createSparks(obs.x, obs.y, 28, '#ffffff', 8);
+                createSparks(obs.x, obs.y, 20, '#00f0ff', 7);
+                try { audio.playDeflect(); } catch(e) {}
+                addFloatingText('❄️ ICE SHATTERED!', obs.x, obs.y - 20, '#00f0ff');
+              }
+              projectiles.splice(i, 1);
+              hitObs = true;
+              break;
+            }
+          }
+          if (hitObs) continue;
+        }
+
         // Wall Bouncing Projectile Physics
         if (p.isBouncing && p.bouncesLeft > 0) {
           if (p.x - p.radius <= 0 || p.x + p.radius >= width) {
@@ -8395,6 +8963,12 @@
                 player.burnDoTTimer = 180;
                 addFloatingText('🔥 IGNITED! BURNING DoT!', player.x, player.y - 45, '#ff4400');
               }
+              if (p.isIceBlast) {
+                player.frozenTimer = 30; // Freezes you for exactly 0.5s (30 frames at 60 FPS)!
+                createSparks(player.x, player.y, 30, '#00f0ff', 8);
+                createSparks(player.x, player.y, 15, '#ffffff', 5);
+                addFloatingText('❄️ FROZEN! (0.5s)', player.x, player.y - 45, '#00f0ff');
+              }
               updateHeartsUI();
               audio.playBiteHit();
               triggerDamageFlash();
@@ -8503,6 +9077,15 @@
       }
 
       // Update Lava Eruption Ground Fissures
+      const isLordOfFrostActive = (typeof enemies !== 'undefined' && enemies.some(e => e.type === 'LORD_OF_FROST')) || (typeof wave !== 'undefined' && wave === 30);
+      if (isLordOfFrostActive && lavaEruptions.length > 0) {
+        lavaEruptions.forEach(le => {
+          createSparks(le.x, le.y, 6, '#00f0ff', 5);
+        });
+        lavaEruptions = [];
+        addFloatingText('❄️ LAVA FROZEN & EXTINGUISHED!', player.x, player.y - 45, '#00f0ff');
+      }
+
       for (let leIdx = lavaEruptions.length - 1; leIdx >= 0; leIdx--) {
         const le = lavaEruptions[leIdx];
         if (le.warnTimer > 0) {
@@ -8769,9 +9352,28 @@
       ctx.fillStyle = bgGradient;
       ctx.fillRect(0, 0, width, height);
 
-      // Warm Amber Grid Lines
-      ctx.strokeStyle = 'rgba(255, 140, 0, 0.12)';
-      ctx.lineWidth = 1;
+      // Check if fighting Lord of Frost for Slippery Permafrost Floor
+      const isFightingLordOfFrost = (typeof enemies !== 'undefined' && enemies.some(e => e.type === 'LORD_OF_FROST')) || (typeof wave !== 'undefined' && wave === 30);
+      if (isFightingLordOfFrost) {
+        // Glistening Permafrost Arena Sheen
+        const frostSheen = ctx.createRadialGradient(width / 2, height / 2, 80, width / 2, height / 2, width * 0.7);
+        frostSheen.addColorStop(0, 'rgba(0, 240, 255, 0.18)');
+        frostSheen.addColorStop(0.5, 'rgba(0, 160, 255, 0.12)');
+        frostSheen.addColorStop(1, 'rgba(5, 25, 50, 0.25)');
+        ctx.fillStyle = frostSheen;
+        ctx.fillRect(0, 0, width, height);
+
+        // Shimmering Glacial Grid
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.24)';
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 1.5;
+      } else {
+        // Warm Amber Grid Lines
+        ctx.strokeStyle = 'rgba(255, 140, 0, 0.12)';
+        ctx.lineWidth = 1;
+      }
+
       const gridSize = 60;
       for (let x = 0; x < width; x += gridSize) {
         ctx.beginPath();
@@ -8784,6 +9386,72 @@
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
         ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+
+      // Render Ice Obstacles
+      if (typeof iceObstacles !== 'undefined' && iceObstacles.length > 0) {
+        for (const obs of iceObstacles) {
+          if (obs.hp <= 0) continue;
+          ctx.save();
+          ctx.translate(obs.x, obs.y);
+          ctx.rotate(obs.angle || 0);
+
+          // Outer Glacial Hexagonal Pillar
+          ctx.fillStyle = 'rgba(10, 35, 60, 0.88)';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 15;
+
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 3;
+            const px = Math.cos(ang) * obs.radius;
+            const py = Math.sin(ang) * obs.radius;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner Crystalline Facets
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const ang = (k * Math.PI) / 3;
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang) * obs.radius * 0.9, Math.sin(ang) * obs.radius * 0.9);
+          }
+          ctx.stroke();
+
+          // Ice Cracks based on remaining HP
+          if (obs.hp < obs.maxHp) {
+            const crackCount = (obs.maxHp - obs.hp);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            for (let c = 0; c < crackCount; c++) {
+              const cAng = c * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(cAng) * (obs.radius * 0.2), Math.sin(cAng) * (obs.radius * 0.2));
+              ctx.lineTo(Math.cos(cAng) * (obs.radius * 0.75), Math.sin(cAng) * (obs.radius * 0.75));
+              ctx.stroke();
+            }
+          }
+
+          // Floating HP Bar if damaged
+          if (obs.hp < obs.maxHp) {
+            ctx.restore();
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.fillRect(obs.x - 20, obs.y - obs.radius - 12, 40, 5);
+            ctx.fillStyle = '#00f0ff';
+            ctx.fillRect(obs.x - 19, obs.y - obs.radius - 11, 38 * (obs.hp / obs.maxHp), 3);
+          }
+          ctx.restore();
+        }
       }
 
       // Render In-Game Physical Shop Pedestals
@@ -9907,6 +10575,32 @@
         ctx.save();
         ctx.translate(player.x, player.y);
 
+        // Player Frozen Visual Ice Block
+        if (player.frozenTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.42)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 18;
+          const fSize = player.size * 0.95;
+          ctx.beginPath();
+          ctx.rect(-fSize, -fSize, fSize * 2, fSize * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner facet glint lines
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-fSize + 4, -fSize + 4);
+          ctx.lineTo(fSize - 4, fSize - 4);
+          ctx.moveTo(fSize - 4, -fSize + 4);
+          ctx.lineTo(-fSize + 4, fSize - 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // Orbiting Aegis Ward Barrier Orbs (Cyan)
         if (typeof player !== 'undefined' && player.aegisHits && player.aegisHits > 0) {
           ctx.save();
@@ -9957,7 +10651,7 @@
 
         // Soul Overload Aura (Pulsing neon-magenta aura when Nova is primed or charging)
         const siphonLvl = getUpgradeLevel('soulSiphon');
-        if (siphonLvl > 0 && player.hearts >= player.maxHearts && (player.soulBarriers || 0) >= Math.min(5, siphonLvl + 1)) {
+        if (siphonLvl > 0 && (player.soulBarriers || 0) >= Math.min(5, siphonLvl + 1)) {
           ctx.save();
           const novaPulse = (Math.sin(performance.now() * 0.008) + 1) * 0.5;
           ctx.strokeStyle = 'rgba(255, 0, 170, ' + (0.4 + novaPulse * 0.5) + ')';
@@ -10891,6 +11585,14 @@
         miniName = 'Magma Mini Boss';
         miniChar = 'MINI_MAGMA';
         coreColor = '#ff6600';
+      } else if (bossType === 'LORD_OF_FROST') {
+        coreId = 'CORE_FROST';
+        achId = 'ACH_LORD_OF_FROST';
+        coreName = 'Glacial Frost Core';
+        coreIcon = '❄️';
+        miniName = 'Lord of Frost';
+        miniChar = 'MINI_FROST';
+        coreColor = '#00f0ff';
       } else {
         // Mini-bosses do NOT count for boss cores!
         return;
@@ -11639,8 +12341,8 @@
     function handleBossDefeated(e) {
       if (!e) return;
       const ex = e.x, ey = e.y, btype = e.type;
-      // Mini-bosses do not count! Only the 4 major wave bosses trigger core drops and reward modals.
-      if (btype !== 'PURPLE_BOSS' && btype !== 'CRESCENT_BOSS' && btype !== 'TRIANGLE_BOSS' && btype !== 'MAGMA_BOSS') {
+      // Mini-bosses do not count! Only the 5 major wave bosses trigger core drops and reward modals.
+      if (btype !== 'PURPLE_BOSS' && btype !== 'CRESCENT_BOSS' && btype !== 'TRIANGLE_BOSS' && btype !== 'MAGMA_BOSS' && btype !== 'LORD_OF_FROST') {
         return;
       }
       checkBossCoreDrop(btype, ex, ey);
@@ -11649,6 +12351,7 @@
       else if (btype === 'CRESCENT_BOSS') openCrescentRewardModal();
       else if (btype === 'TRIANGLE_BOSS') openTriangleRewardModal();
       else if (btype === 'MAGMA_BOSS') openMagmaRewardModal();
+      else if (btype === 'LORD_OF_FROST') openFrostRewardModal();
     }
 
     function triggerBurstRifleVolley() {
@@ -12216,12 +12919,18 @@
         localStorage.setItem('blade_deflector_achievements', JSON.stringify([...unlockedAchievements]));
       }
 
-      const totalUnlocked = (isFlameUnlocked ? 1 : 0) + (isRamUnlocked ? 1 : 0) + (isShotgunUnlocked ? 1 : 0) + (isWindUnlocked ? 1 : 0) +
-                            (isHexUnlocked ? 1 : 0) + (isCrescentUnlocked ? 1 : 0) + (isTriangleUnlocked ? 1 : 0) + (isMagmaUnlocked ? 1 : 0);
+      const isFrostUnlocked = unlockedAchievements.has('ACH_LORD_OF_FROST') || (typeof ownedBossCores !== 'undefined' && ownedBossCores.has('CORE_FROST'));
+      if (isFrostUnlocked && !unlockedAchievements.has('ACH_LORD_OF_FROST')) {
+        unlockedAchievements.add('ACH_LORD_OF_FROST');
+        localStorage.setItem('blade_deflector_achievements', JSON.stringify([...unlockedAchievements]));
+      }
 
-      if (countEl) countEl.textContent = `${totalUnlocked} / 8`;
+      const totalUnlocked = (isFlameUnlocked ? 1 : 0) + (isRamUnlocked ? 1 : 0) + (isShotgunUnlocked ? 1 : 0) + (isWindUnlocked ? 1 : 0) +
+                            (isHexUnlocked ? 1 : 0) + (isCrescentUnlocked ? 1 : 0) + (isTriangleUnlocked ? 1 : 0) + (isMagmaUnlocked ? 1 : 0) + (isFrostUnlocked ? 1 : 0);
+
+      if (countEl) countEl.textContent = `${totalUnlocked} / 9`;
       if (bonusEl) {
-        bonusEl.textContent = totalUnlocked > 0 ? `${isFlameUnlocked ? '❄️ Frozen ' : ''}${isRamUnlocked ? '🔥 Burning ' : ''}${isShotgunUnlocked ? '🚀 Side-Arm ' : ''}${isWindUnlocked ? '🍃 Wind ' : ''}${isHexUnlocked ? '🔮 Purple Mini ' : ''}${isCrescentUnlocked ? '🌙 Crescent Mini ' : ''}${isTriangleUnlocked ? '🔺 Triangle Mini ' : ''}${isMagmaUnlocked ? '🌋 Magma Mini ' : ''}` : 'None Active';
+        bonusEl.textContent = totalUnlocked > 0 ? `${isFlameUnlocked ? '❄️ Frozen ' : ''}${isRamUnlocked ? '🔥 Burning ' : ''}${isShotgunUnlocked ? '🚀 Side-Arm ' : ''}${isWindUnlocked ? '🍃 Wind ' : ''}${isHexUnlocked ? '🔮 Purple Mini ' : ''}${isCrescentUnlocked ? '🌙 Crescent Mini ' : ''}${isTriangleUnlocked ? '🔺 Triangle Mini ' : ''}${isMagmaUnlocked ? '🌋 Magma Mini ' : ''}${isFrostUnlocked ? '❄️ Lord of Frost ' : ''}` : 'None Active';
       }
 
       if (listContainer) {
@@ -12383,7 +13092,7 @@
           </div>
 
           <!-- Achievement 8: MAGMA TITAN EMBODIMENT (MAGMA MINI BOSS) -->
-          <div class="shop-item-card" style="border-color: ${isMagmaUnlocked ? '#ff6600' : 'rgba(255,255,255,0.15)'}; background: ${isMagmaUnlocked ? 'rgba(255, 102, 0, 0.08)' : 'rgba(0,0,0,0.4)'}; padding: 18px; margin-bottom: 24px;">
+          <div class="shop-item-card" style="border-color: ${isMagmaUnlocked ? '#ff6600' : 'rgba(255,255,255,0.15)'}; background: ${isMagmaUnlocked ? 'rgba(255, 102, 0, 0.08)' : 'rgba(0,0,0,0.4)'}; padding: 18px; margin-bottom: 12px;">
             <div style="display: flex; gap: 14px; align-items: center;">
               <div style="font-size: 2.2rem;">${isMagmaUnlocked ? '🌋☄️' : '🔒'}</div>
               <div style="flex: 1;">
@@ -12403,6 +13112,21 @@
               <button class="btn-primary" id="select-mini-magma-btn" ${!isMagmaUnlocked ? 'disabled' : ''} style="padding: 10px 16px; font-size: 0.82rem; ${isMagmaUnlocked ? 'background: linear-gradient(135deg, #ff6600, #ff9900); color: #fff;' : ''}">
                 ${selectedCharacter === 'MINI_MAGMA' ? 'EQUIPPED ✔' : (isMagmaUnlocked ? 'EQUIP MAGMA MINI BOSS' : 'LOCKED 🔒')}
               </button>
+            </div>
+          </div>
+
+          <!-- Achievement 9: LORD OF FROST CONQUEROR -->
+          <div class="shop-item-card" style="border-color: ${isFrostUnlocked ? '#00f0ff' : 'rgba(255,255,255,0.15)'}; background: ${isFrostUnlocked ? 'rgba(0, 240, 255, 0.08)' : 'rgba(0,0,0,0.4)'}; padding: 18px; margin-bottom: 24px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <div style="font-size: 2.2rem;">${isFrostUnlocked ? '❄️👑' : '🔒'}</div>
+              <div style="flex: 1;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <span style="font-size: 1.05rem; font-weight: 800; color: ${isFrostUnlocked ? '#00f0ff' : '#ffffff'};">LORD OF FROST CONQUEROR</span>
+                  <span style="background: rgba(0,240,255,0.2); border: 1px solid #00f0ff; color: #00f0ff; font-size: 0.7rem; font-weight: 900; padding: 2px 6px; border-radius: 4px;">50% BOSS DROP</span>
+                </div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Extract the Glacial Frost Core (50% drop rate) by shattering the Wave 30 Lord of Frost.</div>
+                <div style="font-size: 0.78rem; font-weight: 800; color: #ffe600; margin-top: 6px;">Status: ${isFrostUnlocked ? '💎 Glacial Frost Core Acquired ✔' : '🔒 50% Drop Chance on Wave 30 Titan Defeat'}</div>
+              </div>
             </div>
           </div>
         `;
@@ -13031,24 +13755,33 @@
       // If in active gameplay or paused, update player speed and hearts immediately
       if (gameState === 'PLAYING' || gameState === 'PAUSED') {
         const extraHeart = player.permBuffs.extraMaxHeart ? 1 : 0;
+        const isGlassCannon = activeDailyChallenge && activeDailyChallenge.modifier === 'GLASS_CANNON';
+        const bonusHearts = isGlassCannon ? 0 : getUpgradeLevel('extraHeart');
         if (mode === 'TEST') {
           player.maxHearts = 999;
           player.hearts = 999;
           player.baseSpeed = 7.0;
           ultraPerkDrops = [];
+        } else if (isGlassCannon) {
+          player.maxHearts = 1;
+          player.baseSpeed = mode === 'IMPOSSIBLE' ? 5.5 : (mode === 'HARD' ? 6.0 : (mode === 'NORMAL' ? 6.5 : 7.2));
         } else if (mode === 'IMPOSSIBLE') {
-          player.maxHearts = 1 + extraHeart;
+          player.maxHearts = 1 + extraHeart + bonusHearts;
           player.baseSpeed = 5.5;
         } else if (mode === 'HARD') {
-          player.maxHearts = 3 + extraHeart;
+          player.maxHearts = 3 + extraHeart + bonusHearts;
           player.baseSpeed = 6.0;
         } else if (mode === 'NORMAL') {
-          player.maxHearts = 5 + extraHeart;
+          player.maxHearts = 5 + extraHeart + bonusHearts;
           player.baseSpeed = 6.5;
         } else {
-          player.maxHearts = 7 + extraHeart;
+          player.maxHearts = 7 + extraHeart + bonusHearts;
           player.baseSpeed = 7.2;
         }
+        player.appliedBonusHearts = bonusHearts;
+        const speedLvl = getUpgradeLevel('speedBoost');
+        const speedMult = 1.0 + [0, 0.06, 0.12, 0.18, 0.25, 0.35][speedLvl];
+        player.baseSpeed = Math.round(player.baseSpeed * speedMult * 10) / 10;
         player.hearts = Math.min(player.hearts, player.maxHearts);
         player.speed = player.baseSpeed * (player.buffs.speed ? 1.5 : 1.0);
         updateHeartsUI();
@@ -13298,11 +14031,67 @@
       // Refresh Aegis Ward for Wave 21!
       refreshAegisWardForNewWave();
 
-      // Refresh physical shop pedestals for Wave 21
+      // Refresh physical shop pedestals & spawn ice obstacles for Wave 21!
       spawnWaveShops();
+      spawnIceObstacles();
 
       document.getElementById('wave-display').textContent = `WAVE ${wave}`;
       addFloatingText('🌋 ASCENDANT MAGMA PERK ACTIVATED! WAVE 21 START! 🌋', width / 2, height / 2 - 50, '#ffd700');
+      audio.playDeflect();
+      gameState = 'PLAYING';
+    }
+
+    /* Wave 30 Lord of Frost Boss Ascendant Reward Modal Handlers */
+    function openFrostRewardModal() {
+      resetInputFlags();
+      gameState = 'REWARD';
+      document.getElementById('frost-reward-modal').classList.add('active');
+      audio.playDeflect();
+    }
+
+    document.getElementById('select-frost-blade-btn').addEventListener('click', () => {
+      player.frostBuffs.frostBlade = true;
+      closeFrostRewardModal();
+    });
+
+    document.getElementById('select-zero-aegis-btn').addEventListener('click', () => {
+      player.frostBuffs.zeroAegis = true;
+      player.soulBarriers = (player.soulBarriers || 0) + 4;
+      closeFrostRewardModal();
+    });
+
+    document.getElementById('select-blizzard-nova-btn').addEventListener('click', () => {
+      player.frostBuffs.blizzardNova = true;
+      closeFrostRewardModal();
+    });
+
+    function closeFrostRewardModal() {
+      document.getElementById('frost-reward-modal').classList.remove('active');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      
+      // Advance to Wave 31 (Frost Ascendant Endless Mode)!
+      wave = 31;
+      waveTargetCount = 6 + wave * 4;
+      waveEnemiesSpawned = 0;
+      waveEnemiesKilled = 0;
+
+      // Reset per-wave temporary buffs
+      player.buffs = { speed: false, slash360: false, range: false };
+      player.speed = player.baseSpeed;
+      player.slashArc = player.baseSlashArc;
+      player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
+
+      // Refresh Aegis Ward for Wave 31!
+      refreshAegisWardForNewWave();
+
+      // Refresh physical shop pedestals & ice obstacles for Wave 31
+      spawnWaveShops();
+      spawnIceObstacles();
+
+      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
+      addFloatingText('❄️ GLACIAL ASCENDANT PERK ACTIVATED! WAVE 31 START! ❄️', width / 2, height / 2 - 50, '#00f0ff');
       audio.playDeflect();
       gameState = 'PLAYING';
     }
