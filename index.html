@@ -9056,17 +9056,23 @@
             const dy = e.y - ft.y;
             if (Math.sqrt(dx * dx + dy * dy) <= ft.radius + e.size / 2) {
               createSparks(e.x, e.y, 6, '#ff4400', 4);
-            if (isBossOrMini(e)) {
-              damageBossOrMini(e, 1);
-            } else {
-              audio.playEnemyKill();
-              score += Math.round(100 * getScoreMult());
-              const ex = e.x, ey = e.y;
-              const enemyType = e.type;
-              enemies.splice(j, 1);
-              checkFlameRamKillsAchievement(enemyType);
-              handleEnemyKillEffects(ex, ey, enemyType);
-            }
+              if (isBossOrMini(e)) {
+                damageBossOrMini(e, 1);
+              } else {
+                audio.playEnemyKill();
+                score += Math.round(100 * getScoreMult());
+                const ex = e.x, ey = e.y;
+                const enemyType = e.type;
+                enemies.splice(j, 1);
+                checkFlameRamKillsAchievement(enemyType);
+                handleEnemyKillEffects(ex, ey, enemyType);
+              }
+              ft.damageDealt = (ft.damageDealt || 0) + 1;
+              if (ft.damageDealt >= 2) {
+                createSparks(ft.x, ft.y, 10, '#ff4400', 5);
+                ft.life = 0;
+                break;
+              }
             }
           }
         }
@@ -9130,12 +9136,6 @@
                         enemies.splice(eIdx, 1);
                         handleEnemyKillEffects(vx, vy, vtype);
                       }
-                    }
-                    le.damageDealt = (le.damageDealt || 0) + 2;
-                    if (le.damageDealt >= 2) {
-                      createSparks(le.x, le.y, 12, '#ff6600', 5);
-                      le.activeTimer = 0;
-                      break;
                     }
                   }
                 }
