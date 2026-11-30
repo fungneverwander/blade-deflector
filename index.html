@@ -6188,7 +6188,7 @@
               enemies.forEach((e, idx) => {
                 const dist = Math.sqrt((e.x - player.x) ** 2 + (e.y - player.y) ** 2);
                 if (dist <= 110) {
-                  if (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'MINI_HEXAGON' || e.type === 'MINI_CRESCENT' || e.type === 'MINI_TRIANGLE') {
+                  if (isBossOrMini(e)) {
                     e.hp -= 3;
                   } else {
                     createSparks(e.x, e.y, 20, '#ffe600', 6);
@@ -6465,7 +6465,7 @@
           const edist = Math.sqrt(edx * edx + edy * edy);
 
           if (edist <= player.size / 2 + e.size / 2 + 12) {
-            if (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'MINI_HEXAGON' || e.type === 'MINI_CRESCENT' || e.type === 'MINI_TRIANGLE' || e.type === 'MINI_MAGMA') {
+            if (isBossOrMini(e)) {
               if (checkEnemyIFrames(e)) continue; // 0.07s i-frame check!
               let bonusDmg = player.triangleBuffs.fireAttacks ? 5 : 4;
               e.hp -= bonusDmg; // High boss impact damage!
@@ -6479,7 +6479,7 @@
               if (e.hp <= 0) {
                 createSparks(e.x, e.y, 50, e.color, 12);
                 audio.playDeflect();
-                let bossScore = e.type === 'MAGMA_BOSS' ? 10000 : (e.type === 'TRIANGLE_BOSS' ? 5000 : (e.type === 'CRESCENT_BOSS' ? 3000 : (e.type === 'MINI_MAGMA' ? 900 : (e.type === 'MINI_TRIANGLE' ? 850 : (e.type === 'MINI_CRESCENT' ? 750 : (e.type === 'MINI_HEXAGON' ? 600 : 2000))))));
+                let bossScore = e.type === 'LORD_OF_FROST' ? 20000 : (e.type === 'MAGMA_BOSS' ? 10000 : (e.type === 'TRIANGLE_BOSS' ? 5000 : (e.type === 'CRESCENT_BOSS' ? 3000 : (e.type === 'MINI_MAGMA' ? 900 : (e.type === 'MINI_TRIANGLE' ? 850 : (e.type === 'MINI_CRESCENT' ? 750 : (e.type === 'MINI_HEXAGON' ? 600 : 2000)))))));
                 score += Math.round(bossScore * getScoreMult());
                 const ex = e.x, ey = e.y;
                 const etype = e.type;
@@ -7443,13 +7443,20 @@
           e.angle += 0.02; // Glacial hexagon rotation
           e.floatOffset = (e.floatOffset || 0) + 0.035;
 
-          // Extinguish ANY lava instantly!
+          // Extinguish ANY lava and Burning Sentinel fire trails instantly!
           if (lavaEruptions && lavaEruptions.length > 0) {
             lavaEruptions.forEach(le => {
               createSparks(le.x, le.y, 8, '#00f0ff', 5);
             });
             lavaEruptions = [];
             addFloatingText('❄️ LAVA FROZEN INSTANTLY!', player.x, player.y - 40, '#00f0ff');
+          }
+          if (fireTrails && fireTrails.length > 0) {
+            fireTrails.forEach(ft => {
+              createSparks(ft.x, ft.y, 6, '#00f0ff', 4);
+            });
+            fireTrails = [];
+            addFloatingText('❄️ SENTINEL LAVA FROZEN!', player.x, player.y - 55, '#00f0ff');
           }
 
           // Smooth floating hover towards player
@@ -9061,6 +9068,11 @@
       }
 
       // Update 10-Second Burning Sentinel Fire Dash Trails
+      const isFrostLordPresent = (typeof enemies !== 'undefined' && enemies.some(e => e.type === 'LORD_OF_FROST')) || (typeof wave !== 'undefined' && wave === 30);
+      if (isFrostLordPresent && fireTrails.length > 0) {
+        fireTrails.forEach(ft => createSparks(ft.x, ft.y, 6, '#00f0ff', 4));
+        fireTrails = [];
+      }
       for (let i = fireTrails.length - 1; i >= 0; i--) {
         const ft = fireTrails[i];
         ft.life--;
