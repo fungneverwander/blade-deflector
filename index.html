@@ -11805,8 +11805,9 @@
 
       if (!coreId) return;
 
-      // 50% Drop Chance for Major Wave Bosses!
-      if (Math.random() < 0.50) {
+      // 100% Guaranteed Drop for Wave 30 Lord of Frost; 50% Drop Chance for other Major Wave Bosses!
+      const dropChance = (bossType === 'LORD_OF_FROST') ? 1.0 : 0.50;
+      if (Math.random() < dropChance) {
         const isFirstUnlock = !ownedBossCores.has(coreId);
         ownedBossCores.add(coreId);
         localStorage.setItem('blade_deflector_boss_cores', JSON.stringify([...ownedBossCores]));
@@ -11818,13 +11819,14 @@
         screenShake = 22;
         if (typeof audio !== 'undefined' && audio.playDeflect) audio.playDeflect();
 
+        const dropLabel = (bossType === 'LORD_OF_FROST') ? 'BOSS DROP' : '50% DROP';
         if (isFirstUnlock) {
-          addFloatingText(`✨ 50% DROP: ${coreName}! ✨`, x, y - 50, '#ffd700');
-          addFloatingText(`🏆 UNLOCKED: PLAY AS ${miniName.toUpperCase()}!`, x, y - 80, coreColor);
+          addFloatingText(`✨ ${dropLabel}: ${coreName}! ✨`, x, y - 50, '#ffd700');
+          addFloatingText(`🏆 UNLOCKED: ${miniName.toUpperCase()} CORE!`, x, y - 80, coreColor);
           showBossCoreDropBanner({ coreName, coreIcon, miniName, miniChar, coreColor, isDuplicate: false });
         } else {
           score += Math.round(1500 * getScoreMult());
-          addFloatingText(`✨ 50% DROP: ${coreName}! (+1500 PTS) ✨`, x, y - 50, '#ffd700');
+          addFloatingText(`✨ ${dropLabel}: ${coreName}! (+1500 PTS) ✨`, x, y - 50, '#ffd700');
           showBossCoreDropBanner({ coreName, coreIcon, miniName, miniChar, coreColor, isDuplicate: true });
         }
         if (typeof updateAchievementsUI === 'function') updateAchievementsUI();
@@ -13328,10 +13330,10 @@
               <div style="flex: 1;">
                 <div style="display: flex; gap: 8px; align-items: center;">
                   <span style="font-size: 1.05rem; font-weight: 800; color: ${isFrostUnlocked ? '#00f0ff' : '#ffffff'};">LORD OF FROST CONQUEROR</span>
-                  <span style="background: rgba(0,240,255,0.2); border: 1px solid #00f0ff; color: #00f0ff; font-size: 0.7rem; font-weight: 900; padding: 2px 6px; border-radius: 4px;">50% BOSS DROP</span>
+                  <span style="background: rgba(0,240,255,0.2); border: 1px solid #00f0ff; color: #00f0ff; font-size: 0.7rem; font-weight: 900; padding: 2px 6px; border-radius: 4px;">100% BOSS DROP</span>
                 </div>
-                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Extract the Glacial Frost Core (50% drop rate) by shattering the Wave 30 Lord of Frost.</div>
-                <div style="font-size: 0.78rem; font-weight: 800; color: #ffe600; margin-top: 6px;">Status: ${isFrostUnlocked ? '💎 Glacial Frost Core Acquired ✔' : '🔒 50% Drop Chance on Wave 30 Titan Defeat'}</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Extract the Glacial Frost Core (100% drop on defeat, Not in Test Mode) by shattering the Wave 30 Lord of Frost.</div>
+                <div style="font-size: 0.78rem; font-weight: 800; color: #ffe600; margin-top: 6px;">Status: ${isFrostUnlocked ? '💎 Glacial Frost Core Acquired ✔' : '🔒 Defeat Lord of Frost (Not in Test Mode)'}</div>
               </div>
             </div>
           </div>
