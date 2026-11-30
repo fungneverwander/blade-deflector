@@ -6850,6 +6850,17 @@
         }
       }
 
+      // Regular enemies spawn during Lord of Frost boss fight (Wave 30 & Boss Rush 5/5)
+      if (enemies.some(e => e.type === 'LORD_OF_FROST') && waveTimer % 110 === 0 && enemies.length < 10) {
+        const r = Math.random();
+        if (r < 0.25) spawnShooterSquare();
+        else if (r < 0.45) spawnGreenSquare();
+        else if (r < 0.62) spawnDeflectorKnight();
+        else if (r < 0.78) spawnShieldBasher();
+        else if (r < 0.90) spawnBlobEnemy();
+        else spawnBarrelEnemy();
+      }
+
       // Safeguard for Boss Waves (5, 10, 15, 20, 30 or True Boss Rush waves 1-5): If boss was destroyed by any effect and arena is clear, trigger reward modal
       const isTrueBossRushWave = activeDailyChallenge && activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH' && wave >= 1 && wave <= 5;
       if ((isTrueBossRushWave || wave === 5 || wave === 10 || wave === 15 || wave === 20 || wave === 30) && waveEnemiesSpawned >= 1 && enemies.length === 0 && gameState === 'PLAYING') {
