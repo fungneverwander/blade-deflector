@@ -5119,7 +5119,7 @@
             const ex = e.x, ey = e.y, etype = e.type;
             enemies.splice(eIdx, 1);
             handleEnemyKillEffects(ex, ey, etype);
-            if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS') {
+            if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS' || etype === 'LORD_OF_FROST') {
               handleBossDefeated(e);
             }
           }
@@ -6407,7 +6407,7 @@
                 const etype = e.type;
                 enemies.splice(i, 1);
                 handleEnemyKillEffects(ex, ey);
-                if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS') {
+                if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS' || etype === 'LORD_OF_FROST') {
                   handleBossDefeated(e);
                 }
               }
@@ -6505,7 +6505,7 @@
                 const etype = e.type;
                 enemies.splice(i, 1);
                 handleEnemyKillEffects(ex, ey);
-                if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS') {
+                if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS' || etype === 'LORD_OF_FROST') {
                   handleBossDefeated(e);
                 }
                 continue;
@@ -6948,7 +6948,7 @@
               const ex = e.x, ey = e.y, etype = e.type;
               enemies.splice(i, 1);
               handleEnemyKillEffects(ex, ey, etype);
-              if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS') {
+              if (etype === 'PURPLE_BOSS' || etype === 'CRESCENT_BOSS' || etype === 'TRIANGLE_BOSS' || etype === 'MAGMA_BOSS' || etype === 'LORD_OF_FROST') {
                 handleBossDefeated(e);
               }
               continue;
@@ -8102,141 +8102,7 @@
                 handleEnemyKillEffects(ex, ey, etype);
                 continue;
               }
-            } else if (e.type === 'LORD_OF_FROST') {
-          // Wave 30 Lord of Frost Boss (Glacial Hexagon Titan)
-          ctx.save();
-          ctx.rotate(e.angle || 0);
-
-          // 1. Outer Glacial Hexagonal Frame
-          const hexRadius = e.size * 0.72;
-          ctx.fillStyle = 'rgba(10, 30, 55, 0.92)';
-          ctx.strokeStyle = '#00f0ff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 32;
-          ctx.lineWidth = 5;
-
-          ctx.beginPath();
-          for (let k = 0; k < 6; k++) {
-            const hAng = (k * Math.PI / 3) - Math.PI / 2;
-            const hx = Math.cos(hAng) * hexRadius;
-            const hy = Math.sin(hAng) * hexRadius;
-            if (k === 0) ctx.moveTo(hx, hy);
-            else ctx.lineTo(hx, hy);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 2. Vertex Crystalline Icicle Spikes
-          ctx.fillStyle = '#bbf7ff';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          for (let k = 0; k < 6; k++) {
-            const hAng = (k * Math.PI / 3) - Math.PI / 2;
-            const base1 = hAng - 0.22;
-            const base2 = hAng + 0.22;
-            const tipDist = hexRadius * 1.35;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(base1) * (hexRadius * 0.95), Math.sin(base1) * (hexRadius * 0.95));
-            ctx.lineTo(Math.cos(hAng) * tipDist, Math.sin(hAng) * tipDist);
-            ctx.lineTo(Math.cos(base2) * (hexRadius * 0.95), Math.sin(base2) * (hexRadius * 0.95));
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-          }
-
-          // 3. Counter-Rotating Inner Snowflake Star
-          ctx.save();
-          ctx.rotate(-e.angle * 2.5);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 15;
-          ctx.lineWidth = 2.5;
-          for (let k = 0; k < 6; k++) {
-            const sAng = (k * Math.PI / 3);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(sAng) * (hexRadius * 0.65), Math.sin(sAng) * (hexRadius * 0.65));
-            // Cross bars
-            const barDist = hexRadius * 0.42;
-            const bx = Math.cos(sAng) * barDist;
-            const by = Math.sin(sAng) * barDist;
-            ctx.moveTo(bx + Math.cos(sAng + 0.8) * 10, by + Math.sin(sAng + 0.8) * 10);
-            ctx.lineTo(bx - Math.cos(sAng + 0.8) * 10, by - Math.sin(sAng + 0.8) * 10);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // 4. Radiant Diamond Frost Core
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 20;
-          ctx.beginPath();
-          ctx.arc(0, 0, 15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // 5. Floating Boss Health Bar & Title
-          ctx.save();
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-          ctx.fillRect(-65, -e.size / 2 - 32, 130, 16);
-
-          const hpPct = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = '#00f0ff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 12;
-          ctx.fillRect(-63, -e.size / 2 - 30, 126 * hpPct, 12);
-
-          ctx.font = '900 12px Outfit, sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#000000';
-          ctx.shadowBlur = 4;
-          ctx.textAlign = 'center';
-          ctx.fillText(`❄️ LORD OF FROST ${e.hp}/${e.maxHp} ❄️`, 0, -e.size / 2 - 38);
-          ctx.restore();
-        } else if (e.type === 'FROST_MINION') {
-          // Frost Minion (Wave 22+ Powerful Ice Guardian)
-          ctx.save();
-          ctx.rotate(e.angle || 0);
-
-          const mRad = e.size * 0.65;
-          ctx.fillStyle = 'rgba(12, 35, 65, 0.88)';
-          ctx.strokeStyle = '#00f0ff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 3;
-
-          ctx.beginPath();
-          for (let k = 0; k < 6; k++) {
-            const hAng = (k * Math.PI / 3);
-            const hx = Math.cos(hAng) * mRad;
-            const hy = Math.sin(hAng) * mRad;
-            if (k === 0) ctx.moveTo(hx, hy);
-            else ctx.lineTo(hx, hy);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Inner Crystal Glow
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#ffffff';
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.arc(0, 0, 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-
-          // Health bar
-          ctx.save();
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-          ctx.fillRect(-22, -e.size / 2 - 14, 44, 6);
-          const hpPct = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = '#00f0ff';
-          ctx.fillRect(-21, -e.size / 2 - 13, 42 * hpPct, 4);
-          ctx.restore();
-        } else if (e.type === 'MAGMA_BOSS') {
+                } else if (e.type === 'MAGMA_BOSS') {
               if (checkEnemyIFrames(e)) continue;
               let bonusDmg = player.triangleBuffs.fireAttacks ? 2 : 1;
                 if (activeDailyChallenge && activeDailyChallenge.modifier === 'GLASS_CANNON') bonusDmg *= 3;
@@ -9769,6 +9635,140 @@
           ctx.fillStyle = '#ffffff';
           ctx.textAlign = 'center';
           ctx.fillText(`TRIANGLE BOSS ${e.hp}/${e.maxHp}`, 0, -e.size / 2 - 28);
+          ctx.restore();
+        } else if (e.type === 'LORD_OF_FROST') {
+          // Wave 30 Lord of Frost Boss (Glacial Hexagon Titan)
+          ctx.save();
+          ctx.rotate(e.angle || 0);
+
+          // 1. Outer Glacial Hexagonal Frame
+          const hexRadius = e.size * 0.72;
+          ctx.fillStyle = 'rgba(10, 30, 55, 0.92)';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 32;
+          ctx.lineWidth = 5;
+
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3) - Math.PI / 2;
+            const hx = Math.cos(hAng) * hexRadius;
+            const hy = Math.sin(hAng) * hexRadius;
+            if (k === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 2. Vertex Crystalline Icicle Spikes
+          ctx.fillStyle = '#bbf7ff';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3) - Math.PI / 2;
+            const base1 = hAng - 0.22;
+            const base2 = hAng + 0.22;
+            const tipDist = hexRadius * 1.35;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(base1) * (hexRadius * 0.95), Math.sin(base1) * (hexRadius * 0.95));
+            ctx.lineTo(Math.cos(hAng) * tipDist, Math.sin(hAng) * tipDist);
+            ctx.lineTo(Math.cos(base2) * (hexRadius * 0.95), Math.sin(base2) * (hexRadius * 0.95));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // 3. Counter-Rotating Inner Snowflake Star
+          ctx.save();
+          ctx.rotate(-e.angle * 2.5);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 15;
+          ctx.lineWidth = 2.5;
+          for (let k = 0; k < 6; k++) {
+            const sAng = (k * Math.PI / 3);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(sAng) * (hexRadius * 0.65), Math.sin(sAng) * (hexRadius * 0.65));
+            // Cross bars
+            const barDist = hexRadius * 0.42;
+            const bx = Math.cos(sAng) * barDist;
+            const by = Math.sin(sAng) * barDist;
+            ctx.moveTo(bx + Math.cos(sAng + 0.8) * 10, by + Math.sin(sAng + 0.8) * 10);
+            ctx.lineTo(bx - Math.cos(sAng + 0.8) * 10, by - Math.sin(sAng + 0.8) * 10);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 4. Radiant Diamond Frost Core
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.arc(0, 0, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 5. Floating Boss Health Bar & Title
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+          ctx.fillRect(-65, -e.size / 2 - 32, 130, 16);
+
+          const hpPct = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 12;
+          ctx.fillRect(-63, -e.size / 2 - 30, 126 * hpPct, 12);
+
+          ctx.font = '900 12px Outfit, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#000000';
+          ctx.shadowBlur = 4;
+          ctx.textAlign = 'center';
+          ctx.fillText(`❄️ LORD OF FROST ${e.hp}/${e.maxHp} ❄️`, 0, -e.size / 2 - 38);
+          ctx.restore();
+        } else if (e.type === 'FROST_MINION') {
+          // Frost Minion (Wave 22+ Powerful Ice Guardian)
+          ctx.save();
+          ctx.rotate(e.angle || 0);
+
+          const mRad = e.size * 0.65;
+          ctx.fillStyle = 'rgba(12, 35, 65, 0.88)';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 3;
+
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const hAng = (k * Math.PI / 3);
+            const hx = Math.cos(hAng) * mRad;
+            const hy = Math.sin(hAng) * mRad;
+            if (k === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner Crystal Glow
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+
+          // Health bar
+          ctx.save();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.fillRect(-22, -e.size / 2 - 14, 44, 6);
+          const hpPct = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = '#00f0ff';
+          ctx.fillRect(-21, -e.size / 2 - 13, 42 * hpPct, 4);
           ctx.restore();
         } else if (e.type === 'MAGMA_BOSS') {
           // Wave 20 Magma Pentagon Titan Boss (PROPERLY RENDERED IN CANVAS!)
