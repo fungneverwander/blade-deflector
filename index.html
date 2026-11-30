@@ -6220,6 +6220,7 @@
             } else if (player.character === 'MINI_MAGMA') {
               triggerMiniMagmaBlast();
             }
+            fireGlacialBladeWave(Math.atan2(mouse.y - player.y, mouse.x - player.x));
 
             // Deflect any nearby enemy bullets with blast shockwave (No sword required!)
             projectiles.forEach(p => {
@@ -8110,6 +8111,10 @@
           diffAngle = Math.abs(diffAngle);
 
           if (diffAngle <= player.slashArc / 2) {
+            if (player.frostBuffs && player.frostBuffs.frostBlade) {
+              e.stunTimer = Math.max(e.stunTimer || 0, 60);
+              createSparks(e.x, e.y, 8, '#00f0ff', 4);
+            }
             if (e.type === 'PURPLE_BOSS') {
               if (checkEnemyIFrames(e)) continue; // 0.07s i-frames!
               e.hp--;
@@ -12395,6 +12400,7 @@
         projectiles.forEach(p => {
           if (!p.deflected && Math.hypot(p.x - player.x, p.y - player.y) <= knockbackRadius) {
             p.deflected = true;
+            triggerBlizzardSupernova();
             const angle = Math.atan2(p.y - player.y, p.x - player.x);
             p.vx = Math.cos(angle) * 14;
             p.vy = Math.sin(angle) * 14;
