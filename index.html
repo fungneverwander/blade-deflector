@@ -2318,6 +2318,18 @@
         rewardUltra: 5,
         tagline: 'Hard Mode · Wave 10 · Mini-Boss Every Wave',
         description: 'A deadly elite mini-boss commander spawns at the start of every single wave to hunt you down amidst standard enemy swarms!'
+      },
+      {
+        id: 'CHALLENGE_TRUE_BOSS_RUSH',
+        name: 'Titan Boss Rush',
+        icon: '⚔️',
+        badge: 'EXTREME',
+        difficulty: 'HARD',
+        modifier: 'TRUE_BOSS_RUSH',
+        goalWave: 6,
+        rewardUltra: 5,
+        tagline: 'Hard Mode · 5 Major Bosses Back-to-Back',
+        description: 'Face all 5 Major Titan Bosses back-to-back with no filler waves: Purple Hexagon, Crescent Blade, Triangle Pyromancer, Magma Titan, and Lord of Frost!'
       }
     ];
 
@@ -4859,9 +4871,14 @@
         else if (activeDailyChallenge.modifier === 'VOID_ECLIPSE') modEl.textContent = 'VOID ECLIPSE · +40% REACH';
         else if (activeDailyChallenge.modifier === 'MAGMA_INFERNO') modEl.textContent = 'VOLCANIC CATACLYSM';
         else if (activeDailyChallenge.modifier === 'BOSS_RUSH') modEl.textContent = 'ELITE COMMANDER';
+        else if (activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH') modEl.textContent = '5 BOSSES BACK-TO-BACK';
         else modEl.textContent = activeDailyChallenge.tagline;
       }
-      if (goalEl) goalEl.textContent = `WAVE ${wave} / ${activeDailyChallenge.goalWave}`;
+      if (goalEl) {
+        goalEl.textContent = activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH'
+          ? `BOSS ${Math.min(wave, 5)} / 5`
+          : `WAVE ${wave} / ${activeDailyChallenge.goalWave}`;
+      }
     }
 
     function checkDailyChallengeGoal() {
@@ -5454,8 +5471,14 @@
 
       updateActiveChallengeHUD();
 
-      // Initial spawns
-      for (let i = 0; i < 4; i++) spawnGreenSquare();
+      // Initial spawns (skip filler green squares in True Boss Rush!)
+      if (activeDailyChallenge && activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH') {
+        waveTargetCount = 1;
+        waveEnemiesSpawned = 0;
+        document.getElementById('wave-display').textContent = 'BOSS 1 / 5';
+      } else {
+        for (let i = 0; i < 4; i++) spawnGreenSquare();
+      }
     }
 
     /* ==========================================================================
@@ -6721,7 +6744,32 @@
       // 4. Wave & Spawning Director
       waveTimer++;
 
-      if (wave === 5) {
+      if (activeDailyChallenge && activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH' && wave >= 1 && wave <= 5) {
+        waveTargetCount = 1;
+        if (waveEnemiesSpawned === 0) {
+          if (wave === 1) {
+            spawnBossHexagon();
+            document.getElementById('wave-display').textContent = 'BOSS 1/5 (PURPLE HEXAGON!)';
+            addFloatingText('⚔️ BOSS 1/5: PURPLE HEXAGON! ⚔️', width / 2, height / 2 - 60, '#9d00ff');
+          } else if (wave === 2) {
+            spawnCrescentBoss();
+            document.getElementById('wave-display').textContent = 'BOSS 2/5 (CRESCENT BLADE!)';
+            addFloatingText('⚔️ BOSS 2/5: CRESCENT BLADE! ⚔️', width / 2, height / 2 - 60, '#00ffaa');
+          } else if (wave === 3) {
+            spawnTriangleBoss();
+            document.getElementById('wave-display').textContent = 'BOSS 3/5 (TRIANGLE PYROMANCER!)';
+            addFloatingText('⚔️ BOSS 3/5: TRIANGLE PYROMANCER! ⚔️', width / 2, height / 2 - 60, '#ff3300');
+          } else if (wave === 4) {
+            spawnMagmaBoss();
+            document.getElementById('wave-display').textContent = 'BOSS 4/5 (MAGMA TITAN!)';
+            addFloatingText('⚔️ BOSS 4/5: MAGMA TITAN! ⚔️', width / 2, height / 2 - 60, '#ff3300');
+          } else if (wave === 5) {
+            spawnLordOfFrost();
+            document.getElementById('wave-display').textContent = 'BOSS 5/5 (LORD OF FROST!)';
+            addFloatingText('❄️👑 FINAL BOSS 5/5: LORD OF FROST! 👑❄️', width / 2, height / 2 - 60, '#00f0ff');
+          }
+        }
+      } else if (wave === 5) {
         // WAVE 5 PURPLE HEXAGON BOSS
         waveTargetCount = 1;
         if (waveEnemiesSpawned === 0) {
@@ -6802,17 +6850,26 @@
         }
       }
 
-      // Safeguard for Boss Waves (5, 10, 15, 20, 30): If boss was destroyed by any effect (lava, barrels, DoT, allies) and arena is clear, trigger reward modal
-      if ((wave === 5 || wave === 10 || wave === 15 || wave === 20 || wave === 30) && waveEnemiesSpawned >= 1 && enemies.length === 0 && gameState === 'PLAYING') {
-        if (wave === 5) openRewardModal();
-        else if (wave === 10) openCrescentRewardModal();
-        else if (wave === 15) openTriangleRewardModal();
-        else if (wave === 20) openMagmaRewardModal();
-        else if (wave === 30) openFrostRewardModal();
+      // Safeguard for Boss Waves (5, 10, 15, 20, 30 or True Boss Rush waves 1-5): If boss was destroyed by any effect and arena is clear, trigger reward modal
+      const isTrueBossRushWave = activeDailyChallenge && activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH' && wave >= 1 && wave <= 5;
+      if ((isTrueBossRushWave || wave === 5 || wave === 10 || wave === 15 || wave === 20 || wave === 30) && waveEnemiesSpawned >= 1 && enemies.length === 0 && gameState === 'PLAYING') {
+        if (isTrueBossRushWave) {
+          if (wave === 1) openRewardModal();
+          else if (wave === 2) openCrescentRewardModal();
+          else if (wave === 3) openTriangleRewardModal();
+          else if (wave === 4) openMagmaRewardModal();
+          else if (wave === 5) openFrostRewardModal();
+        } else {
+          if (wave === 5) openRewardModal();
+          else if (wave === 10) openCrescentRewardModal();
+          else if (wave === 15) openTriangleRewardModal();
+          else if (wave === 20) openMagmaRewardModal();
+          else if (wave === 30) openFrostRewardModal();
+        }
       }
 
       // Check Wave Completion for Normal Waves (Waves 5, 10, 15, 20, 30 transition after Boss Reward choice)
-      if (wave !== 5 && wave !== 10 && wave !== 15 && wave !== 20 && wave !== 30 && waveEnemiesSpawned >= waveTargetCount && enemies.length === 0 && gameState === 'PLAYING') {
+      if (!isTrueBossRushWave && wave !== 5 && wave !== 10 && wave !== 15 && wave !== 20 && wave !== 30 && waveEnemiesSpawned >= waveTargetCount && enemies.length === 0 && gameState === 'PLAYING') {
         // Wave Cleared!
         wave++;
         checkDailyChallengeGoal();
@@ -13855,15 +13912,24 @@
       closeRewardModal();
     });
 
-    function closeRewardModal() {
-      document.getElementById('reward-modal').classList.remove('active');
+    function advanceWaveAfterBossModal(modalId, normalNextWave, normalBannerMsg, normalBannerColor, extraMsg) {
+      document.getElementById(modalId).classList.remove('active');
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
-      
-      // Advance to Wave 6!
-      wave = 6;
-      waveTargetCount = 6 + wave * 4;
+
+      const isRush = activeDailyChallenge && activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH';
+      if (isRush) {
+        enemies = [];
+        hookEnemiesArray(enemies);
+        projectiles = [];
+        lavaEruptions = [];
+        wave++;
+        waveTargetCount = wave <= 5 ? 1 : (6 + wave * 4);
+      } else {
+        wave = normalNextWave;
+        waveTargetCount = 6 + wave * 4;
+      }
       waveEnemiesSpawned = 0;
       waveEnemiesKilled = 0;
 
@@ -13873,16 +13939,31 @@
       player.slashArc = player.baseSlashArc;
       player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
 
-      // Refresh Aegis Ward for Wave 6!
       refreshAegisWardForNewWave();
-
-      // Refresh physical shop pedestals for Wave 6
       spawnWaveShops();
+      spawnIceObstacles();
 
-      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
-      addFloatingText('LEGENDARY BUFF ACTIVATED! WAVE 6 START!', width / 2, height / 2 - 50, '#00f0ff');
       audio.playDeflect();
       gameState = 'PLAYING';
+
+      if (isRush) {
+        updateActiveChallengeHUD();
+        checkDailyChallengeGoal();
+        if (gameState === 'PLAYING') {
+          document.getElementById('wave-display').textContent = wave <= 5 ? `BOSS ${wave} / 5` : `WAVE ${wave}`;
+          addFloatingText(wave <= 5 ? `⚔️ NEXT TITAN BOSS (${wave}/5) INBOUND! ⚔️` : normalBannerMsg, width / 2, height / 2 - 50, normalBannerColor);
+        }
+      } else {
+        document.getElementById('wave-display').textContent = `WAVE ${wave}`;
+        addFloatingText(normalBannerMsg, width / 2, height / 2 - 50, normalBannerColor);
+        if (extraMsg) {
+          addFloatingText(extraMsg, width / 2, height / 2 - 20, '#ff7700');
+        }
+      }
+    }
+
+    function closeRewardModal() {
+      advanceWaveAfterBossModal('reward-modal', 6, 'LEGENDARY BUFF ACTIVATED! WAVE 6 START!', '#00f0ff');
     }
 
     /* Crescent Boss Mythic Reward Modal Handlers */
@@ -13909,34 +13990,7 @@
     });
 
     function closeCrescentRewardModal() {
-      document.getElementById('crescent-reward-modal').classList.remove('active');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      
-      // Advance to Wave 11!
-      wave = 11;
-      waveTargetCount = 6 + wave * 4;
-      waveEnemiesSpawned = 0;
-      waveEnemiesKilled = 0;
-
-      // Reset per-wave temporary buffs
-      player.buffs = { speed: false, slash360: false, range: false };
-      player.speed = player.baseSpeed;
-      player.slashArc = player.baseSlashArc;
-      player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
-
-      // Refresh Aegis Ward for Wave 11!
-      refreshAegisWardForNewWave();
-
-      // Refresh physical shop pedestals for Wave 11
-      spawnWaveShops();
-
-      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
-      addFloatingText('MYTHIC BUFF ACTIVATED! WAVE 11 START!', width / 2, height / 2 - 50, '#00ffaa');
-      addFloatingText('⚠️ BEWARE: EXPLOSIVE BARREL ENEMIES! ⚠️', width / 2, height / 2 - 20, '#ff7700');
-      audio.playDeflect();
-      gameState = 'PLAYING';
+      advanceWaveAfterBossModal('crescent-reward-modal', 11, 'MYTHIC BUFF ACTIVATED! WAVE 11 START!', '#00ffaa', '⚠️ BEWARE: EXPLOSIVE BARREL ENEMIES! ⚠️');
     }
 
     /* Wave 15 Triangle Boss Mythic Reward Modal Handlers */
@@ -13963,33 +14017,7 @@
     });
 
     function closeTriangleRewardModal() {
-      document.getElementById('triangle-reward-modal').classList.remove('active');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      
-      // Advance to Wave 16!
-      wave = 16;
-      waveTargetCount = 6 + wave * 4;
-      waveEnemiesSpawned = 0;
-      waveEnemiesKilled = 0;
-
-      // Reset per-wave temporary buffs
-      player.buffs = { speed: false, slash360: false, range: false };
-      player.speed = player.baseSpeed;
-      player.slashArc = player.baseSlashArc;
-      player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
-
-      // Refresh Aegis Ward for Wave 16!
-      refreshAegisWardForNewWave();
-
-      // Refresh physical shop pedestals for Wave 16
-      spawnWaveShops();
-
-      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
-      addFloatingText('MYTHIC TRIANGLE BUFF ACTIVATED! WAVE 16 START!', width / 2, height / 2 - 50, '#ff3300');
-      audio.playDeflect();
-      gameState = 'PLAYING';
+      advanceWaveAfterBossModal('triangle-reward-modal', 16, 'MYTHIC TRIANGLE BUFF ACTIVATED! WAVE 16 START!', '#ff3300');
     }
 
     /* Wave 20 Magma Boss Ascendant Reward Modal Handlers */
@@ -14017,34 +14045,7 @@
     });
 
     function closeMagmaRewardModal() {
-      document.getElementById('magma-reward-modal').classList.remove('active');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      
-      // Advance to Wave 21 (Ascendant Endless Mode)!
-      wave = 21;
-      waveTargetCount = 6 + wave * 4;
-      waveEnemiesSpawned = 0;
-      waveEnemiesKilled = 0;
-
-      // Reset per-wave temporary buffs
-      player.buffs = { speed: false, slash360: false, range: false };
-      player.speed = player.baseSpeed;
-      player.slashArc = player.baseSlashArc;
-      player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
-
-      // Refresh Aegis Ward for Wave 21!
-      refreshAegisWardForNewWave();
-
-      // Refresh physical shop pedestals & spawn ice obstacles for Wave 21!
-      spawnWaveShops();
-      spawnIceObstacles();
-
-      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
-      addFloatingText('🌋 ASCENDANT MAGMA PERK ACTIVATED! WAVE 21 START! 🌋', width / 2, height / 2 - 50, '#ffd700');
-      audio.playDeflect();
-      gameState = 'PLAYING';
+      advanceWaveAfterBossModal('magma-reward-modal', 21, '🌋 ASCENDANT MAGMA PERK ACTIVATED! WAVE 21 START! 🌋', '#ffd700');
     }
 
     /* Wave 30 Lord of Frost Boss Ascendant Reward Modal Handlers */
@@ -14072,34 +14073,7 @@
     });
 
     function closeFrostRewardModal() {
-      document.getElementById('frost-reward-modal').classList.remove('active');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      
-      // Advance to Wave 31 (Frost Ascendant Endless Mode)!
-      wave = 31;
-      waveTargetCount = 6 + wave * 4;
-      waveEnemiesSpawned = 0;
-      waveEnemiesKilled = 0;
-
-      // Reset per-wave temporary buffs
-      player.buffs = { speed: false, slash360: false, range: false };
-      player.speed = player.baseSpeed;
-      player.slashArc = player.baseSlashArc;
-      player.swordLength = player.permBuffs.permRange ? Math.round(55 * 1.6) : player.baseSwordLength;
-
-      // Refresh Aegis Ward for Wave 31!
-      refreshAegisWardForNewWave();
-
-      // Refresh physical shop pedestals & ice obstacles for Wave 31
-      spawnWaveShops();
-      spawnIceObstacles();
-
-      document.getElementById('wave-display').textContent = `WAVE ${wave}`;
-      addFloatingText('❄️ GLACIAL ASCENDANT PERK ACTIVATED! WAVE 31 START! ❄️', width / 2, height / 2 - 50, '#00f0ff');
-      audio.playDeflect();
-      gameState = 'PLAYING';
+      advanceWaveAfterBossModal('frost-reward-modal', 31, '❄️ GLACIAL ASCENDANT PERK ACTIVATED! WAVE 31 START! ❄️', '#00f0ff');
     }
   </script>
 </body>
