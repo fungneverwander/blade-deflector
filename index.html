@@ -3998,11 +3998,9 @@
           }
         }
 
-        // Only major wave bosses trigger boss defeat / core drops (except in Boss Rush where mini-bosses can also drop cores!)
+        // Only major wave bosses trigger boss defeat / core drops (mini-bosses do not count)
         if (e.type === 'PURPLE_BOSS' || e.type === 'CRESCENT_BOSS' || e.type === 'TRIANGLE_BOSS' || e.type === 'MAGMA_BOSS' || e.type === 'LORD_OF_FROST') {
           handleBossDefeated(e);
-        } else if (activeDailyChallenge && activeDailyChallenge.modifier === 'BOSS_RUSH' && isMiniBoss) {
-          checkBossCoreDrop(e.type, ex, ey);
         }
         return true;
       }
@@ -11790,12 +11788,14 @@
       if (typeof gameDifficulty !== 'undefined' && gameDifficulty === 'TEST') {
         return; // You can't get boss cores in test!
       }
+      if (typeof activeDailyChallenge !== 'undefined' && activeDailyChallenge && (activeDailyChallenge.modifier === 'BOSS_RUSH' || activeDailyChallenge.modifier === 'TRUE_BOSS_RUSH')) {
+        return; // Boss Rush challenges cannot drop Boss Cores!
+      }
 
       let coreId = null, achId = null, coreName = '', coreIcon = '', miniName = '', miniChar = '', coreColor = '';
 
-      const isBossRushDrop = activeDailyChallenge && activeDailyChallenge.modifier === 'BOSS_RUSH';
-      // Major wave bosses drop cores (and mini-bosses can also drop cores in Nemesis Gauntlet Boss Rush!)
-      if (bossType === 'PURPLE_BOSS' || (isBossRushDrop && bossType === 'MINI_HEXAGON')) {
+      // Only actual wave bosses drop cores (mini-bosses do not count)
+      if (bossType === 'PURPLE_BOSS') {
         coreId = 'CORE_PURPLE';
         achId = 'ACH_VOID_HEX_CORE';
         coreName = 'Void Hex Core';
@@ -11803,7 +11803,7 @@
         miniName = 'Purple Mini Boss';
         miniChar = 'MINI_HEXAGON';
         coreColor = '#bf00ff';
-      } else if (bossType === 'CRESCENT_BOSS' || (isBossRushDrop && bossType === 'MINI_CRESCENT')) {
+      } else if (bossType === 'CRESCENT_BOSS') {
         coreId = 'CORE_CRESCENT';
         achId = 'ACH_LUNAR_CRESCENT_CORE';
         coreName = 'Lunar Crescent Core';
@@ -11811,7 +11811,7 @@
         miniName = 'Crescent Mini Boss';
         miniChar = 'MINI_CRESCENT';
         coreColor = '#00ffaa';
-      } else if (bossType === 'TRIANGLE_BOSS' || (isBossRushDrop && bossType === 'MINI_TRIANGLE')) {
+      } else if (bossType === 'TRIANGLE_BOSS') {
         coreId = 'CORE_TRIANGLE';
         achId = 'ACH_INFERNO_TRIANGLE_CORE';
         coreName = 'Inferno Triangle Core';
@@ -11819,7 +11819,7 @@
         miniName = 'Triangle Mini Boss';
         miniChar = 'MINI_TRIANGLE';
         coreColor = '#ff3300';
-      } else if (bossType === 'MAGMA_BOSS' || (isBossRushDrop && bossType === 'MINI_MAGMA')) {
+      } else if (bossType === 'MAGMA_BOSS') {
         coreId = 'CORE_MAGMA';
         achId = 'ACH_VOLCANIC_MAGMA_CORE';
         coreName = 'Volcanic Magma Core';
