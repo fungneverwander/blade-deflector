@@ -7601,6 +7601,28 @@
             }
             createSparks(e.x, e.y, 8, '#00f0ff', 4);
           }
+
+          // Summon Ice Obstacle Pillar
+          e.summonObstacleTimer = (e.summonObstacleTimer !== undefined ? e.summonObstacleTimer : 180 + Math.floor(Math.random() * 80)) - 1;
+          if (e.summonObstacleTimer <= 0) {
+            e.summonObstacleTimer = 260;
+            if (typeof iceObstacles !== 'undefined' && iceObstacles.filter(o => o.hp > 0).length < 12) {
+              const ox = Math.max(60, Math.min(width - 60, e.x + Math.cos(mAng) * 75));
+              const oy = Math.max(60, Math.min(height - 60, e.y + Math.sin(mAng) * 75));
+              if (Math.hypot(player.x - ox, player.y - oy) > player.size / 2 + 48) {
+                iceObstacles.push({
+                  x: ox,
+                  y: oy,
+                  radius: 34,
+                  hp: 6,
+                  maxHp: 6,
+                  angle: Math.random() * Math.PI * 2
+                });
+                createSparks(ox, oy, 18, '#00f0ff', 6);
+                addFloatingText('❄️ ICE OBSTACLE!', ox, oy - 35, '#00f0ff');
+              }
+            }
+          }
         }
 
         // MAGMA PENTAGON TITAN BOSS AI (Wave 20)
@@ -12365,7 +12387,32 @@
           p.color = '#00f0ff';
           createSparks(p.x, p.y, 10, '#00f0ff', 5);
           score += Math.round(250 * getScoreMult());
+    
+      // Summon Ice Obstacle at cursor (clamped safely outside player hitbox)
+      if (typeof iceObstacles !== 'undefined') {
+        const activeObs = iceObstacles.filter(o => o.hp > 0);
+        if (activeObs.length >= 14) {
+          const oldestIdx = iceObstacles.findIndex(o => o.hp > 0);
+          if (oldestIdx !== -1) iceObstacles.splice(oldestIdx, 1);
         }
+        const aimAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+        const minSafeDist = player.size / 2 + 44;
+        const rawDist = Math.hypot(mouse.x - player.x, mouse.y - player.y);
+        const spawnDist = Math.max(minSafeDist, rawDist);
+        const ox = Math.max(45, Math.min(width - 45, player.x + Math.cos(aimAngle) * spawnDist));
+        const oy = Math.max(45, Math.min(height - 45, player.y + Math.sin(aimAngle) * spawnDist));
+        iceObstacles.push({
+          x: ox,
+          y: oy,
+          radius: 34,
+          hp: 6,
+          maxHp: 6,
+          angle: Math.random() * Math.PI * 2
+        });
+        createSparks(ox, oy, 20, '#00f0ff', 7);
+        addFloatingText('❄️ ICE OBSTACLE SUMMONED!', ox, oy - 35, '#00f0ff');
+      }
+    }
       });
     }
 
@@ -13916,12 +13963,12 @@
           card.innerHTML = `
             <div class="control-item"><span class="key-cap">WASD</span> Move</div>
             <div class="control-item"><span class="key-cap">SPACE / L-Click</span> Freezing Frost Shards</div>
-            <div class="control-item"><span class="key-cap">E / 1 / R-Click</span> 360° Frost Nova</div>
+            <div class="control-item"><span class="key-cap">E / 1 / R-Click</span> Frost Nova & Summon Ice Obstacle</div>
             <div class="control-item"><span class="key-cap">Hold SPACE</span> Glacial Ice Shield</div>
           `;
         }
         if (titleEl) { titleEl.textContent = '❄️ EQUIPPED: ICE MINION'; titleEl.style.color = '#00f0ff'; }
-        if (descEl) descEl.innerHTML = `• Attack: <span class="key-cap">SPACE / L-Click</span> (Freezes 1s) | • Ability: <span class="key-cap">1 / E / R-Click</span>: 360° Frost Nova | • Block: <span class="key-cap">Hold SPACE</span>`;
+        if (descEl) descEl.innerHTML = `• Attack: <span class="key-cap">SPACE / L-Click</span> (Freezes 1s) | • Ability: <span class="key-cap">1 / E / R-Click</span>: Frost Nova & Ice Obstacle | • Block: <span class="key-cap">Hold SPACE</span>`;
         if (tagEl) { tagEl.textContent = '❄️ FROST SHARDS [SPACE]'; tagEl.style.borderColor = '#00f0ff'; tagEl.style.color = '#00f0ff'; tagEl.style.background = 'rgba(0, 240, 255, 0.15)'; }
       } else if (charType === 'WIND_ARCHER') {
         if (card) {
