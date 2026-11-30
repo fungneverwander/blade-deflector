@@ -5482,6 +5482,7 @@
       lavaEruptions = [];
       iceObstacles = [];
       player.frostBuffs = { frostBlade: false, zeroAegis: false, blizzardNova: false };
+      player.miniFrostCooldown = 0;
       player.frozenTimer = 0;
       player.slipVx = 0;
       player.slipVy = 0;
@@ -5856,9 +5857,42 @@
           } else if (player.character === 'MINI_MAGMA') {
             iceWaveRequested = false;
             triggerMiniMagmaBlast();
+          } else if (player.character === 'MINI_FROST') {
+            // Draw Playable Ice Minion (Glacial Hexagon Guardian)
+            ctx.save();
+            ctx.rotate(performance.now() * 0.003);
+            const fRad = player.size * 0.85;
+            ctx.fillStyle = 'rgba(12, 35, 65, 0.92)';
+            ctx.strokeStyle = '#00f0ff';
+            ctx.shadowColor = '#00f0ff';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const hAng = (k * Math.PI / 3);
+              const hx = Math.cos(hAng) * fRad;
+              const hy = Math.sin(hAng) * fRad;
+              if (k === 0) ctx.moveTo(hx, hy);
+              else ctx.lineTo(hx, hy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner Crystal Glow
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(0, 0, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           } else if (player.character === 'MINI_CRESCENT') {
             iceWaveRequested = false;
             triggerMiniCrescentSlash();
+          } else if (player.character === 'MINI_FROST') {
+            iceWaveRequested = false;
+            triggerMiniFrostShardVolley();
           }
         }
 
@@ -6137,6 +6171,7 @@
         if (player.miniBlinkCooldown > 0) player.miniBlinkCooldown--;
         if (player.miniCrescentCooldown > 0) player.miniCrescentCooldown--;
         if (player.miniMagmaCooldown > 0) player.miniMagmaCooldown--;
+      if (player.miniFrostCooldown > 0) player.miniFrostCooldown--;
       }
 
         // Passive Flame Trail for Burning Sentinel
@@ -6203,14 +6238,14 @@
             }
           }
         }
-      } else if (player.character === 'MINI_HEXAGON' || player.character === 'MINI_CRESCENT' || player.character === 'MINI_TRIANGLE' || player.character === 'MINI_MAGMA') {
+      } else if (player.character === 'MINI_HEXAGON' || player.character === 'MINI_CRESCENT' || player.character === 'MINI_TRIANGLE' || player.character === 'MINI_MAGMA' || player.character === 'MINI_FROST') {
         // Playable Mini-Boss Attacks with Attack Cooldown
         if (player.miniShootCooldown > 0) player.miniShootCooldown--;
 
         if (spaceWasTapped) {
           spaceWasTapped = false;
           if (player.miniShootCooldown <= 0 && !player.isBlocking) {
-            // Balanced attack/shooting cooldown (Hex: 20f ~0.33s, Crescent: 22f ~0.36s, Triangle: 22f ~0.36s, Magma: 26f ~0.43s)
+            // Balanced attack/shooting cooldown (Hex: 20f ~0.33s, Crescent: 22f ~0.36s, Triangle: 22f ~0.36s, Magma: 26f ~0.43s, Frost: 20f ~0.33s)
             player.miniShootCooldown = player.character === 'MINI_MAGMA' ? 26 : (player.character === 'MINI_CRESCENT' ? 22 : (player.character === 'MINI_TRIANGLE' ? 22 : 20));
 
             if (player.character === 'MINI_HEXAGON') {
@@ -6221,6 +6256,8 @@
               triggerMiniTriangleFireball();
             } else if (player.character === 'MINI_MAGMA') {
               triggerMiniMagmaBlast();
+            } else if (player.character === 'MINI_FROST') {
+              triggerMiniFrostShardVolley();
             }
             fireGlacialBladeWave(Math.atan2(mouse.y - player.y, mouse.x - player.x));
 
@@ -11795,7 +11832,7 @@
         achId = 'ACH_LORD_OF_FROST';
         coreName = 'Glacial Frost Core';
         coreIcon = '❄️';
-        miniName = 'Lord of Frost';
+        miniName = 'Ice Minion';
         miniChar = 'MINI_FROST';
         coreColor = '#00f0ff';
       } else {
@@ -12231,6 +12268,107 @@
       });
     }
 
+    function triggerMiniFrostShardVolley() {
+      const aimAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+      audio.playSlash();
+      screenShake = 8;
+      createSparks(player.x, player.y, 18, '#00f0ff', 7);
+      addFloatingText('❄️ FROST SHARD VOLLEY!', player.x, player.y - 35, '#00f0ff');
+
+      const rangeMult = (player.buffs && player.buffs.range ? 1.4 : 1.0) * (player.permBuffs && player.permBuffs.permRange ? 1.5 : 1.0);
+      const count = (player.buffs && player.buffs.slash360) ? 10 : 3;
+      const spread = (player.buffs && player.buffs.slash360) ? (Math.PI * 2 / 10) : 0.22;
+
+      for (let k = 0; k < count; k++) {
+        const offset = (player.buffs && player.buffs.slash360) ? k * spread : (k - 1) * spread;
+        const ang = aimAngle + offset;
+        projectiles.push({
+          x: player.x + Math.cos(ang) * 24,
+          y: player.y + Math.sin(ang) * 24,
+          vx: Math.cos(ang) * 12.5 * rangeMult,
+          vy: Math.sin(ang) * 12.5 * rangeMult,
+          radius: 9,
+          color: '#00f0ff',
+          deflected: true,
+          isFrostBladeWave: true,
+          pierceRemaining: 1
+        });
+      }
+
+      if (player.permBuffs && player.permBuffs.projectileSlash) {
+        projectiles.push({
+          x: player.x + Math.cos(aimAngle) * 30,
+          y: player.y + Math.sin(aimAngle) * 30,
+          vx: Math.cos(aimAngle) * 15,
+          vy: Math.sin(aimAngle) * 15,
+          radius: 13,
+          color: '#bbf7ff',
+          deflected: true,
+          isHeavySlug: true,
+          isFrostBladeWave: true
+        });
+      }
+    }
+
+    function triggerMiniFrostBlizzard() {
+      audio.playDeflect();
+      screenShake = 16;
+      createSparks(player.x, player.y, 45, '#00f0ff', 11);
+      createSparks(player.x, player.y, 25, '#ffffff', 9);
+      addFloatingText('❄️💥 ABSOLUTE FROST NOVA! 💥❄️', player.x, player.y - 45, '#00f0ff');
+
+      // 10-way radial freezing shards
+      for (let k = 0; k < 10; k++) {
+        const ang = (k / 10) * Math.PI * 2;
+        projectiles.push({
+          x: player.x + Math.cos(ang) * 26,
+          y: player.y + Math.sin(ang) * 26,
+          vx: Math.cos(ang) * 11.5,
+          vy: Math.sin(ang) * 11.5,
+          radius: 10,
+          color: '#bbf7ff',
+          deflected: true,
+          isFrostBladeWave: true,
+          pierceRemaining: 2
+        });
+      }
+
+      // Freeze and damage enemies within 240px
+      const novaRadius = 240;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (!e) continue;
+        if (Math.hypot(e.x - player.x, e.y - player.y) <= novaRadius) {
+          e.stunTimer = Math.max(e.stunTimer || 0, 90); // 1.5s freeze
+          createSparks(e.x, e.y, 14, '#00f0ff', 6);
+          if (isBossOrMini(e)) {
+            damageBossOrMini(e, 3);
+          } else {
+            e.hp -= 3;
+            if (e.hp <= 0) {
+              const ex = e.x, ey = e.y, etype = e.type;
+              score += Math.round(250 * getScoreMult());
+              enemies.splice(i, 1);
+              handleEnemyKillEffects(ex, ey, etype);
+            }
+          }
+        }
+      }
+
+      // Deflect nearby enemy bullets
+      projectiles.forEach(p => {
+        if (!p.deflected && Math.hypot(p.x - player.x, p.y - player.y) <= 130) {
+          p.deflected = true;
+          const aimAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+          p.vx = Math.cos(aimAngle) * 14;
+          p.vy = Math.sin(aimAngle) * 14;
+          p.color = '#00f0ff';
+          createSparks(p.x, p.y, 10, '#00f0ff', 5);
+          score += Math.round(250 * getScoreMult());
+        }
+      });
+    }
+
     function triggerPlayerActiveAbility(source) {
       if (gameState !== 'PLAYING') return;
 
@@ -12269,6 +12407,13 @@
         }
         player.miniMagmaCooldown = 180; // 3.0s cooldown
         triggerMiniMagmaEruption();
+      } else if (char === 'MINI_FROST') {
+        if (player.miniFrostCooldown > 0) {
+          addFloatingText(`⏳ FROST NOVA RECHARGING (${(player.miniFrostCooldown / 60).toFixed(1)}s)`, player.x, player.y - 35, '#00f0ff');
+          return;
+        }
+        player.miniFrostCooldown = 180; // 3.0s cooldown
+        triggerMiniFrostBlizzard();
       } else if (char === 'FROZEN_ARCHER') {
         if (player.frozenWaveCooldown > 0) {
           addFloatingText(`⏳ ICE WAVE RECHARGING (${(player.frozenWaveCooldown / 60).toFixed(1)}s)`, player.x, player.y - 35, '#00f0ff');
@@ -12465,6 +12610,10 @@
         cd = player.miniMagmaCooldown || 0;
         name = 'VOLCANIC ERUPTION';
         charIcon = '🌋';
+      } else if (char === 'MINI_FROST') {
+        cd = player.miniFrostCooldown || 0;
+        name = 'FROST NOVA';
+        charIcon = '❄️';
       } else if (char === 'FROZEN_ARCHER') {
         cd = player.frozenWaveCooldown || 0;
         name = 'ICE WAVE';
@@ -13323,7 +13472,7 @@
             </div>
           </div>
 
-          <!-- Achievement 9: LORD OF FROST CONQUEROR -->
+          <!-- Achievement 9: LORD OF FROST CONQUEROR (PLAYABLE ICE MINION) -->
           <div class="shop-item-card" style="border-color: ${isFrostUnlocked ? '#00f0ff' : 'rgba(255,255,255,0.15)'}; background: ${isFrostUnlocked ? 'rgba(0, 240, 255, 0.08)' : 'rgba(0,0,0,0.4)'}; padding: 18px; margin-bottom: 24px;">
             <div style="display: flex; gap: 14px; align-items: center;">
               <div style="font-size: 2.2rem;">${isFrostUnlocked ? '❄️👑' : '🔒'}</div>
@@ -13335,6 +13484,15 @@
                 <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Extract the Glacial Frost Core (100% drop on defeat, Not in Test Mode) by shattering the Wave 30 Lord of Frost.</div>
                 <div style="font-size: 0.78rem; font-weight: 800; color: #ffe600; margin-top: 6px;">Status: ${isFrostUnlocked ? '💎 Glacial Frost Core Acquired ✔' : '🔒 Defeat Lord of Frost (Not in Test Mode)'}</div>
               </div>
+            </div>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.75rem; letter-spacing: 1px; color: var(--text-muted); font-weight: 800;">BONUS PLAYABLE REWARD</div>
+                <div style="font-size: 0.9rem; font-weight: 800; color: #00f0ff;">❄️ Play as Ice Minion</div>
+              </div>
+              <button class="btn-primary" id="select-mini-frost-btn" ${!isFrostUnlocked ? 'disabled' : ''} style="padding: 10px 16px; font-size: 0.82rem; ${isFrostUnlocked ? 'background: linear-gradient(135deg, #00f0ff, #0088cc); color: #040814; font-weight: 900;' : ''}">
+                ${selectedCharacter === 'MINI_FROST' ? 'EQUIPPED ✔' : (isFrostUnlocked ? 'EQUIP ICE MINION' : 'LOCKED 🔒')}
+              </button>
             </div>
           </div>
         `;
@@ -13399,6 +13557,14 @@
         if (equipMagmaBtn && isMagmaUnlocked) {
           equipMagmaBtn.addEventListener('click', () => {
             setCharacter('MINI_MAGMA');
+            updateAchievementsUI();
+          });
+        }
+
+        const equipFrostBtn = document.getElementById('select-mini-frost-btn');
+        if (equipFrostBtn && isFrostUnlocked) {
+          equipFrostBtn.addEventListener('click', () => {
+            setCharacter('MINI_FROST');
             updateAchievementsUI();
           });
         }
@@ -13745,6 +13911,18 @@
         if (titleEl) { titleEl.textContent = '🌋 EQUIPPED: MAGMA MINI BOSS'; titleEl.style.color = '#ff6600'; }
         if (descEl) descEl.innerHTML = `• Attack: <span class="key-cap">SPACE / L-Click</span> | • Ability: <span class="key-cap">1 / E / R-Click / Shield Drop</span>: Volcanic Ground Eruption | • Block: <span class="key-cap">Hold SPACE</span>`;
         if (tagEl) { tagEl.textContent = '🌋 MAGMA BLAST [SPACE]'; tagEl.style.borderColor = '#ff6600'; tagEl.style.color = '#ff6600'; tagEl.style.background = 'rgba(255, 102, 0, 0.15)'; }
+      } else if (charType === 'MINI_FROST') {
+        if (card) {
+          card.innerHTML = `
+            <div class="control-item"><span class="key-cap">WASD</span> Move</div>
+            <div class="control-item"><span class="key-cap">SPACE / L-Click</span> Freezing Frost Shards</div>
+            <div class="control-item"><span class="key-cap">E / 1 / R-Click</span> 360° Frost Nova</div>
+            <div class="control-item"><span class="key-cap">Hold SPACE</span> Glacial Ice Shield</div>
+          `;
+        }
+        if (titleEl) { titleEl.textContent = '❄️ EQUIPPED: ICE MINION'; titleEl.style.color = '#00f0ff'; }
+        if (descEl) descEl.innerHTML = `• Attack: <span class="key-cap">SPACE / L-Click</span> (Freezes 1s) | • Ability: <span class="key-cap">1 / E / R-Click</span>: 360° Frost Nova | • Block: <span class="key-cap">Hold SPACE</span>`;
+        if (tagEl) { tagEl.textContent = '❄️ FROST SHARDS [SPACE]'; tagEl.style.borderColor = '#00f0ff'; tagEl.style.color = '#00f0ff'; tagEl.style.background = 'rgba(0, 240, 255, 0.15)'; }
       } else if (charType === 'WIND_ARCHER') {
         if (card) {
           card.innerHTML = `
@@ -13870,6 +14048,9 @@
         } else if (charType === 'MINI_MAGMA') {
           charBadge.textContent = '🌋 MINI MAGMA';
           charBadge.style.color = '#ff6600';
+        } else if (charType === 'MINI_FROST') {
+          charBadge.textContent = '❄️ ICE MINION';
+          charBadge.style.color = '#00f0ff';
         } else if (charType === 'WIND_ARCHER') {
           charBadge.textContent = '🏹🍃 WIND ARCHER';
           charBadge.style.color = '#39ff14';
@@ -13900,7 +14081,8 @@
       // If in active gameplay or paused, switch character dynamically!
       if (gameState === 'PLAYING' || gameState === 'PAUSED') {
         player.character = charType;
-        player.color = charType === 'MINI_HEXAGON' ? '#bf00ff' : (charType === 'MINI_CRESCENT' ? '#00ffaa' : (charType === 'MINI_TRIANGLE' ? '#ff3300' : (charType === 'MINI_MAGMA' ? '#ff6600' : (charType === 'SIDE_ARM_SHOTGUNNER' ? '#ff6600' : (charType === 'BURNING_SENTINEL' ? '#ff3300' : (charType === 'FROZEN_ARCHER' ? '#00f0ff' : (charType === 'SENTINEL' ? '#ffe600' : (charType === 'SHOTGUN' ? '#ff5500' : (charType === 'ARCHER' ? '#00ff66' : '#00f0ff')))))))));
+        player.color = charType === 'MINI_HEXAGON' ? '#bf00ff' : (charType === 'MINI_CRESCENT' ? '#00ffaa' : (charType === 'MINI_TRIANGLE' ? '#ff3300' : (charType === 'MINI_MAGMA' ? '#ff6600' : (charType === 'MINI_FROST' ? '#00f0ff' : (charType === 'SIDE_ARM_SHOTGUNNER' ? '#ff6600' : (charType === 'BURNING_SENTINEL' ? '#ff3300' : (charType === 'FROZEN_ARCHER' ? '#00f0ff' : (charType === 'SENTINEL' ? '#ffe600' : (charType === 'SHOTGUN' ? '#ff5500' : (charType === 'ARCHER' ? '#00ff66' : '#00f0ff'))))))))));
+        player.miniFrostCooldown = 0;
         player.dashActive = false;
         player.dashProgress = 0;
         player.dashCooldown = 0;
